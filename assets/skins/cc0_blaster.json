@@ -1,0 +1,19 @@
+{
+ "id": "cc0_blaster",
+ "name": "Blaster Kenney CC0",
+ "type": "weapon_skin",
+ "targetType": "weapon",
+ "targetId": "ar",
+ "skinCategory": "weapon_consumable",
+ "price": 0,
+ "url": "./assets/cc0/blaster-a.glb",
+ "glb": true,
+ "scale": 1,
+ "hitboxHeight": 1.8,
+ "autoRig": false,
+ "limbSeparation": 0.26,
+ "rigMode": "auto",
+ "imported": true,
+ "source": "Kenney Blaster Kit (CC0) via shorepine/kenney",
+ "thumb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iIzBiMTExNiIvPjxyZWN0IHg9IjIwIiB5PSI1NCIgd2lkdGg9Ijc2IiBoZWlnaHQ9IjE2IiBmaWxsPSIjZmZkMjNmIi8+PHJlY3QgeD0iNzgiIHk9IjQ0IiB3aWR0aD0iMTgiIGhlaWdodD0iMzQiIGZpbGw9IiNmZmQyM2YiLz48cmVjdCB4PSIxMiIgeT0iMTEwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjQiIGZpbGw9IiNmZmQyM2YiLz48L3N2Zz4="
+}

@@ -1,0 +1,15 @@
+{
+ "id": "blaster-a",
+ "name": "blaster-a",
+ "skinCategory": "weapon_consumable",
+ "targetType": "weapon",
+ "glb": true,
+ "url": "./assets/cc0/blaster-a.glb",
+ "imported": true,
+ "autoRepaired": true,
+ "updated": 1795975226680,
+ "meshes": 2,
+ "bones": 0,
+ "animations": 0,
+ "materials": 1
+}

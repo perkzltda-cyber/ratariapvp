@@ -1,0 +1,16 @@
+{
+  "name": "ratariapvp",
+  "version": "7.4.1",
+  "private": true,
+  "description": "Servidor autoritativo leve para RatariaPVP MMOFPS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node tools/check-all.js",
+    "build": "node tools/build.js && node tools/check-all.js",
+    "test": "node tools/smoke-test.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

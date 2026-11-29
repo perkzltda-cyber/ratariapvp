@@ -1,0 +1,11 @@
+{
+  "name": "RatariaPVP — MMOFPS de mundo aberto",
+  "short_name": "RatariaPVP",
+  "start_url": "/fps/",
+  "scope": "/fps/",
+  "display": "fullscreen",
+  "background_color": "#0b1116",
+  "theme_color": "#ffd23f",
+  "description": "MMOFPS de extração com multiplayer autoritativo, Estúdio 3D e scripts Lua sandboxed.",
+  "icons": []
+}

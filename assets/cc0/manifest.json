@@ -1,0 +1,33 @@
+{
+  "license": "CC0 1.0 (Kenney.nl)",
+  "source": "https://github.com/shorepine/kenney",
+  "assets": [
+    {
+      "file": "blaster-a.glb",
+      "bytes": 44992,
+      "meshes": 2,
+      "animations": 0,
+      "bones": 0,
+      "materials": 1,
+      "source": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/blaster/blaster-a.glb"
+    },
+    {
+      "file": "cliff-rock.glb",
+      "bytes": 5432,
+      "meshes": 1,
+      "animations": 0,
+      "bones": 0,
+      "materials": 2,
+      "source": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/nature/cliff_blockCave_rock.glb"
+    },
+    {
+      "file": "tree.glb",
+      "bytes": 10924,
+      "meshes": 1,
+      "animations": 0,
+      "bones": 0,
+      "materials": 2,
+      "source": "https://raw.githubusercontent.com/shorepine/kenney/main/3d/nature/tree_cone.glb"
+    }
+  ]
+}

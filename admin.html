@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd23f">
+<title>RatariaPVP — Admin</title>
+<style>
+body{background:#0b1116;color:#f0eadb;font:14px/1.5 system-ui,sans-serif;margin:0;padding:24px}
+header h1{font:400 40px/1 'Bangers',Impact,sans-serif;color:#ffd23f;margin:0 0 20px}
+.panel{background:#16222b;border:2px solid #ffd23f;padding:16px;margin-bottom:16px;max-width:900px}
+input,button,select{font:13px system-ui;padding:8px;margin:4px 4px 4px 0;border:1px solid #ffd23f;background:#0b1116;color:#f0eadb}
+button{cursor:pointer;background:#ffd23f;color:#0b1116;font-weight:700}
+table{border-collapse:collapse;width:100%;font:12px monospace;margin-top:10px}
+th,td{border-bottom:1px solid #2c3a44;padding:6px;text-align:left}
+#msg{color:#8be08a;min-height:22px}
+dialog::backdrop{background:rgba(4,8,14,.78)}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>RATARIA PVP · ADMIN</h1></header>
+
+  <section class="panel" aria-label="Autenticação">
+    <label for="key">CHAVE ADMIN</label>
+    <input id="key" type="password" value="123">
+    <button id="load" type="button">CARREGAR</button>
+    <span id="msg" role="status" aria-live="polite"></span>
+  </section>
+
+  <dialog id="firstLogin" class="panel" aria-labelledby="firstLoginTitle">
+    <h2 id="firstLoginTitle">TROCA OBRIGATÓRIA DA CHAVE</h2>
+    <p>A chave padrão é <b>123</b>. Crie uma chave forte (mínimo 6 caracteres) antes de usar o painel.</p>
+    <label for="curKey">CHAVE ATUAL</label>
+    <input id="curKey" type="password" value="123">
+    <label for="newKey">NOVA CHAVE</label>
+    <input id="newKey" type="password">
+    <div><button id="changeKey" type="button">TROCAR CHAVE</button></div>
+  </dialog>
+
+  <section class="panel" aria-labelledby="roomsTitle">
+    <h2 id="roomsTitle">SALAS</h2>
+    <table>
+      <thead><tr><th>SALA</th><th>ESTADO</th><th>RODADA</th><th>JOGADORES</th><th>AIRDROP</th></tr></thead>
+      <tbody id="rooms"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-labelledby="actionsTitle">
+    <h2 id="actionsTitle">AÇÕES</h2>
+    <label for="roomId">SALA</label>
+    <input id="roomId" placeholder="sala (opcional)">
+    <button id="airdrop" type="button">DISPARAR AIRDROP</button>
+    <label for="kickId">JOGADOR</label>
+    <input id="kickId" placeholder="id do jogador (p1)">
+    <button id="kick" type="button">EXPULSAR</button>
+    <label for="banToken">TOKEN</label>
+    <input id="banToken" placeholder="token abusivo">
+    <button id="ban" type="button">BANIR</button>
+    <button id="backup" type="button">BACKUP AGORA</button>
+    <label for="backupFile">MAPA</label>
+    <select id="backupFile"></select>
+    <button id="restore" type="button">RESTAURAR MAPA</button>
+  </section>
+
+  <section class="panel" aria-labelledby="bansTitle">
+    <h2 id="bansTitle">BANS</h2>
+    <table>
+      <thead><tr><th>TOKEN</th><th>MOTIVO</th><th>DATA</th></tr></thead>
+      <tbody id="bans"></tbody>
+    </table>
+  </section>
+
+  <section class="panel" aria-labelledby="backupsTitle">
+    <h2 id="backupsTitle">BACKUPS</h2>
+    <div id="backups" style="font:12px monospace"></div>
+  </section>
+</main>
+
+<template id="tplRoomRow"><tr><td class="id"></td><td class="state"></td><td class="round"></td><td class="players"></td><td class="airdrop"></td></tr></template>
+<template id="tplBanRow"><tr><td class="token"></td><td class="reason"></td><td class="date"></td></tr></template>
+
+<script>
+const $=id=>document.getElementById(id);
+const P=location.pathname.startsWith('/fps')?'/fps':'';
+function headers(){return {'Content-Type':'application/json','x-admin-key':$('key').value}}
+function cloneRow(tplId,values){
+  const tpl=$(tplId), row=tpl&&tpl.content?tpl.content.firstElementChild.cloneNode(true):document.createElement('tr');
+  for(const [key,value] of Object.entries(values)){
+    const cell=row.querySelector('.'+key);
+    if(cell) cell.textContent=value==null?'':String(value); // textContent: sem XSS
+  }
+  return row;
+}
+async function api(action,body={}){
+  try{
+    const r=await fetch(P+'/api/admin/'+action,{method:'POST',headers:headers(),body:JSON.stringify({...body,key:$('key').value})});
+    const j=await r.json(); $('msg').textContent=j.ok?'OK '+action:'ERRO '+(j.error||action); return j;
+  }catch(e){ $('msg').textContent='ERRO DE REDE: '+e.message; return {ok:false,error:e.message}; }
+}
+async function load(){
+  let j;
+  try{
+    const r=await fetch(P+'/api/admin/state',{headers:{'x-admin-key':$('key').value}});
+    j=await r.json();
+  }catch(e){ $('msg').textContent='ERRO DE REDE: '+e.message; return; }
+  if(!j.ok){$('msg').textContent='ERRO '+(j.error||'chave');return;}
+  $('rooms').replaceChildren(...(j.rooms||[]).map(x=>cloneRow('tplRoomRow',{
+    id:x.id,state:x.state,round:x.round,players:x.players,airdrop:x.airdrop?'SIM':'—'})));
+  $('bans').replaceChildren(...(j.bans||[]).map(x=>cloneRow('tplBanRow',{
+    token:x.token,reason:x.reason,date:new Date(x.ts).toLocaleString()})));
+  $('backups').textContent=(j.backups||[]).join(' · ')||'nenhum';
+  $('backupFile').replaceChildren(...(j.backups||[]).filter(f=>f.startsWith('map-')).map(f=>{
+    const o=document.createElement('option'); o.value=f; o.textContent=f; return o;
+  }));
+  $('msg').textContent='online há '+j.uptime+'s · SQLite '+(j.sqlite?'sim':'não');
+  const dlg=$('firstLogin');
+  if(j.needsKeyChange){ if(dlg.showModal&&!dlg.open) dlg.showModal(); else dlg.setAttribute('open',''); }
+  else if(dlg.close&&dlg.open) dlg.close(); else dlg.removeAttribute('open');
+  document.querySelectorAll('.panel button').forEach(b=>{
+    if(b.id!=='load'&&b.id!=='changeKey') b.disabled=!!j.needsKeyChange;
+  });
+  if(j.needsKeyChange){$('key').value='123';$('msg').textContent='TROQUE A CHAVE PADRÃO 123 ANTES DE CONTINUAR';}
+}
+$('changeKey').onclick=async()=>{
+  const r=await fetch(P+'/api/admin/change-key',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({currentKey:$('curKey').value,key:$('curKey').value,newKey:$('newKey').value})});
+  const j=await r.json();
+  if(j.ok){$('key').value=$('newKey').value;$('newKey').value='';$('msg').textContent='Chave alterada com sucesso.';load();}
+  else $('msg').textContent='ERRO '+(j.error||'troca');
+};
+$('load').onclick=load;
+$('airdrop').onclick=()=>api('airdrop',{room:$('roomId').value});
+$('kick').onclick=()=>api('kick',{id:$('kickId').value});
+$('ban').onclick=()=>api('ban',{token:$('banToken').value,reason:'admin'});
+$('backup').onclick=()=>api('backup');
+$('restore').onclick=()=>api('restoreMap',{file:$('backupFile').value});
+load();
+</script>
+</body>
+</html>

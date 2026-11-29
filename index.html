@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1116">
+<meta name="description" content="RatariaPVP — MMOFPS 3D de mundo aberto com chefes, multiplayer e editor de mapas.">
+<title>RATARIA PVP — MMOFPS de mundo aberto</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#ffd23f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bangers&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Oxanium';src:url('./assets/fonts/Oxanium.ttf') format('truetype');font-weight:100 900;font-display:swap}
+
+:root{
+  --ink:#0b1116;
+  --ink-2:#16222b;
+  --paper:#f0eadb;
+  --paper-2:#ded6c4;
+  --cream:#fff8e9;
+  --muted:#6b716f;
+  --line:#0b1116;
+  --gold:#ffd23f;
+  --cyan:#79dcff;
+  --red:#ff5a4e;
+  --green:#8be08a;
+  --purple:#b58cff;
+  --orange:#ff8a3d;
+  --shadow:#05090c;
+  --display:'Bangers','Impact','Arial Black',sans-serif;
+  --tactical:'Oxanium','Bangers','Impact',sans-serif;
+  --body:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--cream);font-family:var(--body)}
+button,a{font-family:var(--body)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#game{position:fixed;inset:0;width:100vw;height:100vh;display:block;background:#0b1116;cursor:crosshair;touch-action:none}
+#fx{position:fixed;inset:0;z-index:3;width:100vw;height:100vh;display:block;pointer-events:none}
+#touchUI{display:none;position:fixed;inset:0;z-index:12;pointer-events:none}
+#joy{position:absolute;left:22px;bottom:26px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,248,233,.5);background:rgba(8,14,18,.35);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(121,220,255,.75);border:2px solid #0b1116}
+#touchLook{position:absolute;right:0;top:0;width:55%;height:100%;pointer-events:auto;touch-action:none}
+#touchBtns{position:absolute;right:16px;bottom:20px;display:grid;grid-template-columns:repeat(2,auto);gap:8px;pointer-events:auto}
+#touchBtns button{font:400 13px/1 var(--display);letter-spacing:.04em;color:var(--ink);background:var(--gold);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:10px 12px}
+#touchBtns button[data-touch="fire"]{grid-column:1/3;background:var(--red);color:var(--cream)}
+@media (pointer:coarse){#touchUI{display:block}}
+.hidden{display:none!important}
+
+#grain{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.16;mix-blend-mode:multiply;
+  background-image:radial-gradient(#000 0.6px,transparent 0.6px);background-size:4px 4px}
+#scan{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.08;
+  background:repeating-linear-gradient(to bottom,transparent 0 3px,#000 3px 4px)}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.22;transition:opacity .2s;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(3,7,10,.9) 100%)}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;
+  background:radial-gradient(ellipse at center,transparent 25%,rgba(255,50,40,.68) 100%)}
+
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:var(--mono)}
+.hud-panel{background:linear-gradient(180deg,rgba(12,20,26,.94),rgba(8,14,18,.9));border:2px solid var(--ink);
+  box-shadow:4px 4px 0 var(--shadow),inset 0 0 0 1px rgba(255,248,233,.12);padding:9px 11px;border-radius:3px}
+.hud-label{font:10px/1.2 var(--mono);letter-spacing:.14em;color:#9fb0b4;text-transform:uppercase}
+.hud-title{font:400 20px/1 var(--display);letter-spacing:.06em;color:var(--cream)}
+.hud-row{display:flex;align-items:center;gap:8px}
+
+#brand{position:absolute;left:18px;top:16px;min-width:206px}
+#brand .hud-title{color:var(--gold);text-shadow:2px 2px 0 var(--shadow)}
+#brand .sub{font:10px var(--mono);color:#a7b5b8;letter-spacing:.08em;margin-top:3px}
+#perf{position:absolute;left:18px;top:92px;font:10px var(--mono);color:#a7b5b8;letter-spacing:.05em}
+#perf b{color:var(--green)}
+
+#zoneBox{position:absolute;left:18px;top:142px;padding:7px 11px}
+#zoneName{font:400 18px/1 var(--display);letter-spacing:.04em;color:var(--cyan)}
+#zoneCoords{font:10px var(--mono);color:#9fb0b4;margin-top:3px}
+
+#compassWrap{position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:3px 5px}
+#compass{display:block;width:300px;height:34px}
+#compassWrap .hud-label{text-align:center;margin-top:-2px;font-size:9px}
+
+#mapBox{position:absolute;right:18px;top:16px;padding:8px}
+#minimap{display:block;width:168px;height:168px;background:#1a2426;image-rendering:pixelated}
+#miniFoot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:10px var(--mono);color:#9fb0b4}
+#miniFoot b{color:var(--gold)}
+
+#bounties{position:absolute;left:18px;top:232px;width:206px;padding:9px 10px}
+#bounties .hud-title{font-size:17px;color:var(--orange);margin-bottom:6px}
+.bounty{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:6px;padding:3px 0;
+  font:10px/1.3 var(--mono);color:#c8d2d2;border-top:1px dashed rgba(255,255,255,.12)}
+.bounty .pip{width:8px;height:8px;border:1px solid var(--ink);background:#3a4447}
+.bounty.live .pip{background:var(--red);box-shadow:0 0 7px var(--red)}
+.bounty.done .pip{background:var(--green)}
+.bounty .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bounty .st{color:#8d9b9e}
+.bounty.live .st{color:var(--gold)}
+.bounty.done .st{color:var(--green)}
+.bounty .rec{color:var(--muted);font-size:9px}
+
+body.boss-on #brand,body.boss-on #perf,body.boss-on #zoneBox,body.boss-on #compassWrap{display:none}
+#bossbar{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(620px,calc(100vw - 230px));
+  padding:8px 12px 10px;background:linear-gradient(180deg,rgba(24,10,12,.96),rgba(10,7,10,.94));
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow),inset 0 0 0 1px rgba(255,90,78,.4)}
+#bossbar .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#bossName{font:400 22px/1 var(--display);color:var(--red);letter-spacing:.05em;text-shadow:2px 2px 0 var(--shadow)}
+#bossTitle{font:10px var(--mono);color:#d7b8b5}
+#bossHpText{font:11px var(--mono);color:var(--cream)}
+#bossTrack{height:12px;background:#2b1a1c;border:2px solid var(--ink);margin-top:6px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b30,#ff8a3d);transition:width .12s linear}
+#bossFoot{display:flex;justify-content:space-between;margin-top:4px;font:9px var(--mono);color:#cfa8a5}
+
+#feed{position:absolute;left:18px;bottom:150px;width:min(360px,42vw);display:grid;gap:3px}
+.feed-line{font:11px/1.35 var(--mono);color:#d5dedc;text-shadow:1px 1px 0 var(--shadow);
+  background:linear-gradient(90deg,rgba(7,12,16,.82),rgba(7,12,16,0));padding:2px 6px;border-left:2px solid #6f7f82}
+.feed-line .ch{font-weight:700;margin-right:5px}
+.feed-line.sys .ch{color:var(--gold)}
+.feed-line.world .ch{color:var(--cyan)}
+.feed-line.war .ch{color:var(--red)}
+.feed-line.loot .ch{color:var(--green)}
+
+#vitals{position:absolute;left:18px;bottom:18px;width:300px}
+#vitals .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+#levelText{font:400 19px/1 var(--display);color:var(--gold);letter-spacing:.05em}
+#classText{font:10px var(--mono);color:#9fb0b4}
+.bar{height:11px;border:2px solid var(--ink);background:#232e32;overflow:hidden;margin-bottom:2px}
+.bar > i{display:block;height:100%;transition:width .14s linear}
+#hpFill{background:linear-gradient(90deg,#ff5a4e,#ff9a6f)}
+#armorFill{background:linear-gradient(90deg,#79dcff,#b9efff)}
+#xpFill{background:linear-gradient(90deg,#ffd23f,#ffef9a)}
+#dashFill{background:linear-gradient(90deg,#8be08a,#d6f5a4)}
+.barline{display:flex;justify-content:space-between;font:10px var(--mono);color:#c5d0d0;margin-bottom:5px}
+.barline b{color:var(--cream)}
+
+#weaponBox{position:absolute;right:18px;bottom:18px;width:290px;text-align:right}
+#weaponName{font:400 22px/1 var(--display);letter-spacing:.04em;color:var(--cream);text-shadow:2px 2px 0 var(--shadow)}
+#weaponType{font:10px var(--mono);letter-spacing:.12em;color:var(--cyan);margin-top:2px}
+#ammoLine{font:700 32px/1 var(--mono);color:var(--gold);margin-top:6px;text-shadow:2px 2px 0 var(--shadow)}
+#ammoLine span{font:14px var(--mono);color:#aab6b7}
+#slots{display:flex;justify-content:flex-end;gap:5px;margin-top:7px}
+.slot{font:10px var(--mono);padding:3px 6px;border:1px solid #4b5a5e;color:#9fb0b4;background:rgba(7,12,16,.7)}
+.slot.on{border-color:var(--gold);color:var(--ink);background:var(--gold);font-weight:700}
+#reloadWrap{height:5px;margin-top:6px;background:#232e32;border:1px solid var(--ink)}
+#reloadFill{height:100%;width:0;background:var(--orange)}
+#weaponHint{font:9px var(--mono);color:#8d9b9e;margin-top:5px}
+
+#prompt{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);text-align:center;min-width:220px}
+#promptText{display:inline-block;font:12px var(--mono);color:var(--ink);background:var(--gold);
+  border:2px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);padding:5px 10px}
+#promptBar{height:6px;background:#232e32;border:2px solid var(--ink);margin-top:4px;display:none}
+#promptBar > i{display:block;height:100%;width:0;background:var(--cyan)}
+
+#toasts{position:absolute;right:18px;top:210px;display:grid;gap:6px;justify-items:end}
+.toast{font:400 19px/1 var(--display);letter-spacing:.05em;color:var(--ink);background:var(--paper);
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:6px 14px;animation:toastIn .2s ease-out}
+.toast.gold{background:var(--gold)}
+.toast.red{background:var(--red);color:var(--cream)}
+.toast.green{background:var(--green)}
+@keyframes toastIn{from{transform:translateY(-8px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+
+.overlay{position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:1fr;justify-items:center;align-items:safe center;
+  padding:22px;overflow-y:auto;background:radial-gradient(ellipse at 50% 40%,rgba(5,10,14,.72),rgba(3,6,9,.95));backdrop-filter:blur(3px)}
+#editorScreen{position:fixed;inset:0;z-index:30;background:transparent;backdrop-filter:none;pointer-events:none;display:block;padding:0;overflow:hidden}
+#studioTopBar{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;gap:5px;padding:4px 8px;
+  background:#0d1320;border-bottom:1px solid #26354d;pointer-events:auto;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;color:#e2e8f0}
+#studioTopBar .tbGroup{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+#studioTopBar .tbGroup.center{position:absolute;left:50%;transform:translateX(-50%)}
+#studioTopBar button{font:10px var(--mono);padding:5px 7px;cursor:pointer;border:1px solid #26354d;background:#162033;color:#e2e8f0;white-space:nowrap}
+#studioTopBar button:hover{border-color:#38bdf8}
+#studioTopBar button.active{background:#38bdf8;color:#0d1320;font-weight:700}
+#studioTopBar button.primary{background:#0f766e;border-color:#22c55e}
+#studioTopBar button.workshop{background:#0369a1;border-color:#38bdf8}
+#studioTopBar button.danger{background:#7f1d1d}
+#studioTopBar select{font:10px var(--mono);background:#162033;color:#e2e8f0;border:1px solid #26354d;padding:5px;max-width:130px}
+#editorDockPanel{position:absolute;right:0;top:44px;bottom:0;width:var(--dockW,400px);max-width:96vw;overflow:auto;pointer-events:auto;
+  padding:8px 10px;background:#0d1320;color:#e2e8f0;border-left:1px solid #26354d;transition:transform .22s ease}
+#dockResize{position:absolute;right:var(--dockW,400px);top:44px;bottom:0;width:6px;cursor:col-resize;z-index:31;
+  background:linear-gradient(90deg,transparent,#38bdf8 60%,transparent);pointer-events:auto;transition:right .05s}
+#editorScreen.collapsed #editorDockPanel,#editorScreen.collapsed #dockResize{transform:translateX(102%)}
+#editorScreen.collapsed #dockResize{right:0}
+#studioTopBar .spacer{flex:1 1 auto;min-width:0}
+#studioTopBar button,#studioTopBar select{font-family:var(--tactical);letter-spacing:.04em}
+.hud-title,.hud-label,#netStatus,#safeZoneBadge,#freecamHud,#matchHud{font-family:var(--tactical)}
+.asset-icon{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:5px;
+  background-repeat:no-repeat;background-size:contain;filter:invert(1);opacity:.9}
+body.studio-mode #studioTopBar button{padding-left:10px}
+body.studio-mode #roundScreen,body.studio-mode #dead,body.studio-mode #matchHud,
+body.studio-mode #damageFlash,body.studio-mode #vignette,body.studio-mode #toasts,
+body.studio-mode #fx{display:none!important}
+body:not(.admin-session) #editorScreen,body:not(.admin-session) #studioWorkshop,body:not(.admin-session) #luaDialog{display:none!important}
+#editorDockPanel{overflow-x:hidden}
+#editorDockPanel .actions{flex-wrap:wrap}
+#editorDockPanel>#studioTabs,#editorDockPanel>.studio-tab:not(#tab-mapa){display:none!important}
+#editorDockPanel details{font:10px var(--mono);border:1px solid #26354d;margin-bottom:6px;background:#162033;border-radius:3px}
+#editorDockPanel summary{cursor:pointer;font-weight:700;padding:5px 7px;color:#38bdf8;border-bottom:1px solid #26354d}
+#editorDockPanel details[open]>summary{border-bottom:1px solid #26354d}
+#explorerPanel .folder{margin-left:6px}
+#explorerPanel .folder summary{color:#94a3b8;border:0}
+#explorerPanel .row,#propertiesPanel .row{display:flex;gap:4px;align-items:center;padding:2px 5px;border-bottom:1px solid #1e293b}
+#explorerPanel .row span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#explorerPanel button,#propertiesPanel button{font:9px var(--mono);border:1px solid #26354d;background:#0f172a;color:#e2e8f0;cursor:pointer;padding:2px 4px}
+#propertiesPanel label{display:block;margin:3px 0;color:#94a3b8}
+#propertiesPanel input,#propertiesPanel select{font:10px var(--mono);width:100%;max-width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #26354d;padding:3px}
+#editorDockPanel .eyebrow,#editorDockPanel .actions,#editorDockPanel .lobbyField{color:#e2e8f0}
+#editorDockPanel .lobbyField{background:#0f172a;border-color:#26354d}
+#editorDockPanel .btn{font-size:13px}
+#studioWorkshop{position:fixed;inset:5vh 4vw;z-index:55;display:none;border:1px solid #26354d;background:#0d1320;
+  box-shadow:0 18px 80px rgba(0,0,0,.7);color:#e2e8f0;overflow:hidden}
+#studioWorkshop.open{display:flex}
+#workshopStage{width:62%;position:relative;background:#111827;overflow:hidden}
+#workshopStage canvas{width:100%;height:100%;display:block;cursor:grab}
+#stageGrid{position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background-image:linear-gradient(#38bdf8 1px,transparent 1px),linear-gradient(90deg,#38bdf8 1px,transparent 1px);
+  background-size:44px 44px;mask-image:linear-gradient(to top,#000,transparent 78%)}
+#stageBar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:5px;flex-wrap:wrap;pointer-events:auto}
+#stageBar button{font:10px var(--mono);padding:5px 7px;background:#162033;color:#e2e8f0;border:1px solid #26354d;cursor:pointer}
+#stageBar button.active{background:#38bdf8;color:#0d1320}
+#stageRef{position:absolute;left:8px;top:8px;display:flex;gap:4px;pointer-events:auto}
+#workshopInspector{width:38%;border-left:1px solid #26354d;display:flex;flex-direction:column;min-width:0}
+#workshopTabs{display:flex;gap:0;border-bottom:1px solid #26354d;flex:0 0 auto}
+#workshopTabs button{flex:1;font:10px var(--mono);padding:8px 4px;background:#162033;color:#94a3b8;border:0;border-right:1px solid #26354d;cursor:pointer}
+#workshopTabs button.active{background:#38bdf8;color:#0d1320;font-weight:700}
+#workshopBody{flex:1;overflow:auto;padding:8px}
+#workshopBody .studio-tab{display:none}
+#workshopBody .studio-tab.active,#workshopBody details>.studio-tab{display:block}
+#workshopStage #previewCanvas{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+#workshopStage #stageCanvas{display:none}
+#workshopBody details{border:1px solid #26354d;background:#162033;margin-bottom:6px}
+#workshopBody summary{cursor:pointer;padding:5px 7px;color:#38bdf8;font:10px var(--mono)}
+#workshopBody label,#workshopBody .eyebrow,#workshopBody .rankRow{color:#e2e8f0}
+#workshopBody .lobbyField{background:#0f172a;border-color:#26354d;color:#e2e8f0}
+#assetWizard{position:static;inset:auto;z-index:auto;background:#162033;border:1px solid #26354d;overflow:visible;padding:8px;display:none;color:#e2e8f0}
+#assetWizard.open{display:block}
+#skinGallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:230px;overflow:auto;padding:6px;border:1px solid #26354d;background:#0f172a;font:10px/1.5 var(--mono)}
+#skinGallery .skin-card{background:#162033;border:1px solid #26354d;color:#e2e8f0;padding:6px;cursor:pointer;transition:border-color .12s,background .12s}
+#skinGallery .skin-card:hover{border-color:#38bdf8}
+#skinGallery .skin-card.selected{background:#0e2a3a;border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8 inset}
+#skinGallery .skin-card img{width:100%;height:84px;object-fit:contain;background:#0b1220;border:1px solid #26354d;display:block}
+#skinGallery .skin-name{font:11px var(--mono);color:#e2e8f0;margin:5px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#skinGallery .skin-badges{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px;min-height:16px}
+#skinGallery .skin-badges span{font:9px var(--mono);padding:2px 4px;border:1px solid #26354d;background:#0b1220;color:#94a3b8;white-space:nowrap}
+#skinGallery .skin-badges span.cat{color:#38bdf8;border-color:#28506a}
+#skinGallery .skin-badges span.rig{color:#8be08a;border-color:#2f6b46}
+#skinGallery .skin-badges span.anim{color:#fbbf24;border-color:#7a5b1f}
+#skinGallery .skin-badges span.pbr{color:#b58cff;border-color:#5b438a}
+#skinGallery .skin-actions{display:grid;gap:3px}
+#skinGallery .skin-actions select,#skinGallery .skin-actions button{width:100%;font:10px var(--mono);padding:3px 4px;background:#0b1220;color:#e2e8f0;border:1px solid #26354d;cursor:pointer}
+#skinGallery .skin-actions button:hover{border-color:#38bdf8}
+#skinGallery .skin-status{font:10px var(--mono);color:#38bdf8;margin-bottom:6px}
+#assetReport{font:10px/1.6 var(--mono);white-space:pre-wrap;background:#0f172a;padding:8px;margin-top:8px;max-height:340px;overflow:auto;color:#e2e8f0}
+#assetTypes{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+#assetTypes button{font:10px var(--mono);padding:6px;cursor:pointer;border:1px solid #26354d;background:#0f172a;color:#e2e8f0}
+#assetTypes button.active{background:#38bdf8;color:#0d1320}
+.paper{position:relative;color:var(--ink);background-color:var(--paper);
+  background-image:radial-gradient(rgba(11,17,22,.12) .8px,transparent .8px);background-size:6px 6px;
+  border:3px solid var(--ink);box-shadow:9px 9px 0 var(--shadow);border-radius:2px}
+.paper::after{content:"";position:absolute;inset:5px;border:1px solid rgba(11,17,22,.22);pointer-events:none}
+.btn{font:400 19px/1 var(--display);letter-spacing:.06em;color:var(--ink);background:var(--gold);
+  border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:10px 16px;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--shadow)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.btn.sec{background:var(--paper-2)}
+.btn.cyan{background:var(--cyan)}
+.btn.red{background:var(--red);color:var(--cream)}
+.btn.small{font-size:14px;padding:7px 10px;box-shadow:3px 3px 0 var(--shadow)}
+.btn.ghost{background:transparent;color:var(--cream);border-color:#6f7f82;box-shadow:3px 3px 0 var(--shadow)}
+.eyebrow{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#59646d}
+.kicker{display:inline-block;font:400 14px/1 var(--display);letter-spacing:.1em;background:var(--ink);color:var(--gold);padding:5px 9px}
+
+#startShell{width:min(1080px,100%);display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:start}
+#hero{padding:26px 30px 22px}
+#hero h1{margin:10px 0 4px;font:400 clamp(56px,8.5vw,100px)/.82 var(--display);letter-spacing:.03em;color:var(--ink)}
+#hero h1 span{display:block;color:#a23b2f;text-shadow:3px 3px 0 rgba(11,17,22,.22)}
+#tagline{margin:14px 0 16px;max-width:44ch;font-size:15px;line-height:1.55;color:#2f3738}
+#facts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px;padding:0;list-style:none}
+#facts li{font:11px var(--mono);border:2px solid var(--ink);padding:5px 8px;background:var(--paper-2)}
+#facts b{color:#a23b2f}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+#controlsMini{margin-top:20px;padding-top:12px;border-top:2px dashed rgba(11,17,22,.35);
+  font:11px/1.7 var(--mono);color:#3d4647}
+#controlsMini b{color:var(--ink)}
+#baseLink{display:inline-block;margin-top:12px;font:11px var(--mono);color:#3d4647;text-underline-offset:3px}
+#startShell{max-width:1500px;width:96vw;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;align-items:start}
+#hero,#lobbyStage,#classPanel{padding:16px 18px;background:#0f172a;border:1px solid #26354d;color:#e2e8f0;box-shadow:none}
+#hero::after,#lobbyStage::after,#classPanel::after{display:none}
+#hero h1,#classPanel h2{font-family:var(--tactical);color:#38bdf8}
+#hero .lobbyField,#classPanel .lobbyField{background:#162033;border-color:#26354d;color:#e2e8f0}
+#hero .btn,#classPanel .btn,#lobbyStage .btn{border-color:#26354d;color:#e2e8f0;background:#162033}
+#lobbyStage #lobbyPreview{width:100%;height:340px;border:1px solid #26354d;background:#0f172a}
+#lobbyStage .stagePoses{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#lobbyStage .stagePoses button{font:10px var(--mono);padding:6px 8px;border:1px solid #26354d;background:#162033;color:#e2e8f0;cursor:pointer}
+#lobbyStage .stagePoses button.active{background:#38bdf8;color:#0d1320}
+#lobbyStage .pbrRow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+#lobbyStage .pbrRow label{font:10px var(--mono);color:#94a3b8}
+#lobbyStage .pbrRow input{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #26354d}
+#classPanel{padding:22px 24px}
+#classPanel h2{margin:6px 0 14px;font:400 32px/1 var(--display);letter-spacing:.04em}
+.classCard{width:100%;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;text-align:left;
+  background:var(--paper-2);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);padding:9px 11px;margin-bottom:10px;color:var(--ink)}
+.classCard .ic{display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--ink);font:400 22px/1 var(--display);background:var(--gold)}
+.classCard .cn{font:400 21px/1 var(--display);letter-spacing:.04em}
+.classCard .cr{font:10px var(--mono);color:#59646d}
+.classCard .cs{font:10px var(--mono);text-align:right;line-height:1.5;color:#3d4647}
+.classCard.active{background:var(--gold);transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--shadow)}
+#saveInfo{font:11px/1.5 var(--mono);color:#3d4647;margin:12px 0}
+.lobbyField{display:grid;gap:4px;font:10px var(--mono);letter-spacing:.08em;color:#59646d;margin:8px 0}
+.lobbyField input,.lobbyField select{font:12px var(--mono);color:var(--ink);background:var(--paper-2);border:2px solid var(--ink);padding:6px 8px;width:100%;border-radius:0}
+#startBtn{width:100%;font-size:22px}
+#startNote{font:10px/1.5 var(--mono);color:#59646d;margin-top:10px}
+.lobbyNet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:10px;border-top:2px dashed rgba(11,17,22,.3)}
+.lobbyNet .eyebrow{font-size:9px;margin-bottom:5px}
+.roomRow,.rankRow{display:flex;justify-content:space-between;gap:6px;font:10px/1.5 var(--mono);border-bottom:1px dashed rgba(11,17,22,.22);padding:2px 0}
+.roomRow button{font:10px var(--mono);background:var(--cyan);border:1px solid var(--ink);padding:1px 5px;cursor:pointer}
+.rankRow b{color:#a23b2f}
+#startVersion{position:absolute;right:12px;bottom:8px;font:10px var(--mono);color:#59646d}
+
+.dialog{width:min(620px,100%);padding:24px 28px;max-height:90vh;overflow:auto}
+.dialog h2{margin:6px 0 14px;font:400 38px/1 var(--display);letter-spacing:.04em}
+.dialog .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#pauseStats,#deadStats{font:11px/1.7 var(--mono);color:#3d4647;border-top:2px dashed rgba(11,17,22,.3);padding-top:12px;margin-top:16px}
+#dead{background:radial-gradient(ellipse at center,rgba(70,12,10,.55),rgba(4,6,9,.96))}
+#dead .dialog{border-color:#5d1813;box-shadow:9px 9px 0 #250604}
+#deadReason{font:13px var(--mono);color:#7d1f18}
+#respawnTimer{font:400 48px/1 var(--display);color:#a23b2f}
+
+#mapScreen .dialog{width:min(720px,100%)}
+#worldmap{display:block;width:min(100%,576px);height:auto;margin:12px auto;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--shadow);background:#1b2425;cursor:crosshair}
+#mapZones{font:11px/1.6 var(--mono);color:#3d4647;margin-top:12px;columns:2}
+#mapZones span{display:inline-block;margin-right:12px}
+#mapZones .off{opacity:.45}
+
+#score{background:rgba(4,8,11,.86)}
+#scoreBox{width:min(760px,100%);background:rgba(9,16,21,.96);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--shadow);padding:18px 22px}
+#scoreBox h2{font:400 30px/1 var(--display);color:var(--gold);margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font:12px var(--mono)}
+th{text-align:left;font-size:10px;letter-spacing:.1em;color:#8d9b9e;border-bottom:1px solid #4b5a5e;padding:6px}
+td{padding:6px;border-bottom:1px solid rgba(255,255,255,.08);color:#d5dedc}
+tr.you td{color:var(--gold)}
+.tagpill{display:inline-block;font-size:9px;border:1px solid #4b5a5e;padding:1px 5px;color:var(--cyan)}
+
+#diagScreen .dialog{width:min(1080px,100%);padding:22px 26px}
+#diagScreen h2{font-size:34px;margin-bottom:4px}
+#diagSub{font:11px var(--mono);color:#59646d;margin-bottom:16px}
+.diagGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.diagCol{min-width:0}
+.diagCol h3{font:400 22px/1 var(--display);letter-spacing:.05em;margin:0 0 8px;color:#a23b2f}
+.kv{display:flex;justify-content:space-between;gap:8px;font:11px/1.55 var(--mono);border-bottom:1px dashed rgba(11,17,22,.25);padding:2px 0}
+.kv span:first-child{color:#59646d}
+.kv span:last-child{text-align:right;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.sys{font:11px/1.45 var(--mono);padding:3px 0;color:#30393a}
+.sys b{color:#1c6b45}
+.sys i{color:#9c5a17;font-style:normal}
+.sys em{color:#a23b2f;font-style:normal}
+.log{font:11px/1.5 var(--mono);color:#30393a;margin-bottom:8px}
+.log b{display:inline-block;background:var(--ink);color:var(--gold);padding:1px 6px}
+#diagActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:12px;border-top:2px dashed rgba(11,17,22,.3)}
+.linkline{font:11px var(--mono);color:#3d4647;margin-left:auto;align-self:center}
+.linkline a{color:#155f7e}
+
+@media (max-width:1180px){
+  #startShell{grid-template-columns:1fr 1fr;max-width:96vw}
+  #lobbyStage{grid-column:1 / -1;grid-row:1}
+}
+@media (max-width:760px){
+  #startShell{grid-template-columns:1fr;gap:12px}
+  #hero h1{font-size:clamp(48px,13vw,84px)}
+}
+@media (max-width:900px){
+  #bounties,#compassWrap{display:none}
+  #feed{width:52vw;bottom:142px}
+  #vitals{width:240px}
+  #weaponBox{width:220px}
+  #minimap{width:124px;height:124px}
+  #bossbar{width:min(600px,94vw);top:12px}
+  .diagGrid{grid-template-columns:1fr}
+  #mapZones{columns:1}
+}
+@media (max-width:620px){
+  .overlay{padding:10px}
+  #hero,#classPanel{padding:16px}
+  #vitals{width:180px}
+  #weaponBox{width:160px}
+  #feed{display:none}
+  #mapBox{top:8px;right:8px}
+  #brand{left:8px;top:8px}
+  #zoneBox{left:8px;top:88px}
+}
+@media (max-height:780px){
+  #hero{padding:16px 22px}
+  #hero h1{font-size:clamp(46px,7.5vw,76px)}
+  #tagline{margin:8px 0 10px}
+  #facts{margin-bottom:10px}
+  #controlsMini{margin-top:10px;line-height:1.5}
+  #classPanel{padding:14px 18px}
+  .classCard{padding:6px 8px;margin-bottom:6px}
+  #startNote{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .helpBtn{font:700 11px var(--mono);width:24px;height:24px;line-height:20px;text-align:center;border:2px solid var(--ink);border-radius:50%;background:var(--gold);color:var(--ink);padding:0;flex:none}
+  .helpBtn:hover{background:var(--cream)}
+  #helpModal{width:min(860px,94vw);max-height:88vh;padding:0;border:1px solid #26354d;background:#0f172a;color:#e2e8f0;overflow:hidden}
+  #helpModal::backdrop{background:rgba(4,8,14,.82)}
+  #helpModal.hidden{display:none}
+  #helpModal section{display:flex;flex-direction:column;max-height:88vh;padding:16px 18px}
+  #helpModal h2{font:700 22px var(--display);letter-spacing:1px;margin:0;color:#38bdf8}
+  #helpSearch{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #26354d;padding:7px;font:11px var(--mono)}
+  #helpTabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+  #helpTabs button{font:10px var(--mono);padding:6px 8px;border:1px solid #26354d;background:#162033;color:#94a3b8;cursor:pointer}
+  #helpTabs button.active{background:#38bdf8;color:#0d1320;font-weight:700}
+  #helpBody{flex:1;overflow:auto;font:12px/1.6 var(--body);color:#e2e8f0;padding-right:6px}
+  #helpBody h3{font:700 15px var(--display);color:#38bdf8;margin:14px 0 4px;letter-spacing:.5px}
+  #helpBody p,#helpBody li{margin:3px 0}
+  #helpBody table{width:100%;border-collapse:collapse;margin:8px 0;font:11px/1.5 var(--mono)}
+  #helpBody th,#helpBody td{border:1px solid #26354d;padding:4px 6px;text-align:left;vertical-align:top}
+  #helpBody th{color:#fbbf24;background:#162033}
+  #helpBody b,#helpBody strong{color:#fbbf24}
+  #helpBody code,#helpBody pre{font:11px/1.5 var(--mono);background:#0b1220;border:1px solid #26354d;padding:6px;white-space:pre-wrap;color:#8be08a}
+  #helpBody .warn{color:#fb923c}
+  #helpBody .helpAction{font:10px var(--mono);padding:6px 9px;border:1px solid #26354d;background:#162033;color:#38bdf8;cursor:pointer;margin:4px 4px 0 0}
+  .firstTimeBanner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #26354d;background:#162033;color:#e2e8f0;padding:7px 9px;margin:6px 0;font:10px var(--mono)}
+  .firstTimeBanner b{color:#38bdf8}
+  .firstTimeBanner button{font:10px var(--mono);padding:4px 7px;border:1px solid #26354d;background:#0f172a;color:#e2e8f0;cursor:pointer}
+  .tourHighlight{outline:2px solid #38bdf8!important;outline-offset:2px;box-shadow:0 0 18px rgba(56,189,248,.45)!important;position:relative;z-index:5}
+  #tourDialog{width:min(440px,92vw);border:1px solid #26354d;background:#0f172a;color:#e2e8f0;padding:18px}
+  #tourDialog::backdrop{background:rgba(4,8,14,.55)}
+  #mechPanel{border:2px solid var(--ink);padding:8px;background:var(--paper-2);color:var(--ink);margin-top:8px}
+  #mechPanel .eyebrow{color:#3d4647}
+  #boot-screen{position:fixed;inset:0;z-index:9999;background:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff8e9;transition:opacity .25s ease}
+  #boot-screen.hidden{opacity:0;pointer-events:none}
+  #boot-logo{font:700 clamp(48px,10vw,110px)/1 var(--display);letter-spacing:4px;color:#ffd23f;-webkit-text-stroke:3px #0b1116;text-shadow:5px 5px 0 #0b1116}
+  #boot-logo span{color:#79dcff}
+  #boot-sub{font:10px/1.5 var(--mono);letter-spacing:3px;color:#79dcff;margin-top:6px}
+  #boot-status{font:13px var(--mono);color:#f0eadb;margin-top:36px;min-height:20px}
+  #boot-bar{width:min(420px,78vw);height:14px;border:2px solid #0b1116;background:#16222b;margin-top:12px;box-shadow:4px 4px 0 #0b1116}
+  #boot-bar-fill{height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff8a3d);transition:width .18s ease}
+  #boot-pct{font:700 13px var(--mono);color:#ffd23f;margin-top:8px}
+  #boot-tip{width:min(460px,86vw);border:2px solid #79dcff;background:rgba(11,17,22,.9);padding:10px 14px;margin-top:34px;font:12px/1.5 var(--body);color:#f0eadb;text-align:center}
+  #boot-offline-btn{margin-top:18px}
+  #boot-offline-btn.hidden{display:none}
+  #boot-nowebgl{margin-top:18px;border:2px solid #ff5a4e;padding:10px 16px;font:12px var(--body);color:#ffd23f;max-width:min(460px,86vw);text-align:center}
+  #boot-nowebgl.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="boot-screen">
+  <div id="boot-logo">RATARIA<span>PVP</span></div>
+  <div id="boot-sub">MMOFPS DE MUNDO ABERTO · EXTRAÇÃO TÁTICA</div>
+  <div id="boot-status">Iniciando motor 3D...</div>
+  <div id="boot-bar"><div id="boot-bar-fill"></div></div>
+  <div id="boot-pct">0%</div>
+  <div id="boot-tip"></div>
+  <div id="boot-nowebgl" class="hidden">Ative a Aceleração de Hardware do navegador para rodar o RatariaPVP 3D.</div>
+  <button class="btn small ghost hidden" id="boot-offline-btn" type="button">ENTRAR NO LOBBY (PVE)</button>
+</div>
+<canvas id="game" aria-label="Mundo 3D de RATARIA PVP, visão em primeira pessoa"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="grain"></div><div id="scan"></div><div id="vignette"></div><div id="flash"></div>
+
+<div id="hud" class="hidden">
+  <div id="brand" class="hud-panel">
+    <div class="hud-title">RATARIA PVP</div>
+    <div class="sub">MMOFPS · INCURSÃO RATARIA</div>
+  </div>
+  <div id="perf"><b id="fpsHud">60</b> FPS · <span id="modeHud">CAMPO</span></div>
+  <div id="netStatus" class="hud-panel" style="position:absolute;left:18px;top:112px;padding:4px 8px;font:10px var(--mono);color:#9fb0b4">REDE: OFFLINE</div>
+  <div id="safeZoneBadge" class="hud-panel" style="position:absolute;left:18px;top:136px;padding:4px 8px;font:10px var(--mono);color:#8be08a">🛡️ ZONA SEGURA · PVP DESATIVADO</div>
+  <div id="freecamHud" class="hud-panel" style="position:absolute;left:18px;top:160px;padding:4px 8px;font:10px var(--mono);color:#b58cff;display:none">🎥 FREECAM · 18 m/s</div>
+  <div id="matchHud" class="hud-panel hidden" style="position:absolute;left:50%;top:112px;transform:translateX(-50%);padding:5px 12px;font:11px var(--mono);color:var(--gold);white-space:nowrap"></div>
+  <div id="tacticalHud" class="hud-panel" style="position:absolute;right:18px;top:168px;padding:6px 8px;font:10px var(--mono);color:#e2e8f0;display:none">
+    <button id="tacticalBtn" type="button" style="font:10px var(--mono);padding:4px 7px;border:1px solid #38bdf8;background:#162033;color:#38bdf8;cursor:pointer">💥 GRANADA [X]</button>
+    <button id="smokeBtn" type="button" style="font:10px var(--mono);padding:4px 7px;border:1px solid #94a3b8;background:#162033;color:#94a3b8;cursor:pointer">💨 FUMAÇA [Shift+X]</button>
+    <span id="tacticalCd" style="margin-left:6px;color:#8be08a">PRONTO</span>
+  </div>
+  <div id="worldEventHud" class="hud-panel hidden" style="position:absolute;left:50%;top:150px;transform:translateX(-50%);padding:5px 10px;font:10px var(--mono);color:#fbbf24;white-space:nowrap"></div>
+  <div id="runHud" class="hud-panel hidden" style="position:absolute;right:18px;top:212px;width:200px;padding:7px 10px;font:10px/1.5 var(--mono);color:#c5d0d0">
+    <div style="color:var(--gold);letter-spacing:.08em">INCURSÃO</div>
+    <div id="contractText">CONTRATO: —</div>
+    <div id="backpackText">MOCHILA: 0 cr · 0 núc · 0 suc</div>
+    <div id="stashText">COFRE: 0 cr · 0 núc</div>
+    <div id="squadText">ESQUADRÃO: —</div>
+  </div>
+  <div id="zoneBox" class="hud-panel"><div id="zoneName">POSTO AVALON</div><div id="zoneCoords">SETOR 72 · 72</div></div>
+
+  <div id="compassWrap" class="hud-panel"><canvas id="compass" width="600" height="68"></canvas><div class="hud-label">BÚSSOLA DE CAMPO</div></div>
+  <div id="mapBox" class="hud-panel"><canvas id="minimap" width="168" height="168"></canvas><div id="miniFoot"><span>MAPA <b>M</b></span><span id="miniCoords">72 · 72</span></div></div>
+
+  <div id="bounties" class="hud-panel"><div class="hud-title">RECOMPENSAS</div><div id="bountyList"></div></div>
+
+  <div id="bossbar" class="hidden">
+    <div class="head"><div><div id="bossName">CHEFE</div><div id="bossTitle">DOMÍNIO</div></div><div id="bossHpText">0 / 0</div></div>
+    <div id="bossTrack"><div id="bossFill"></div></div>
+    <div id="bossFoot"><span id="bossPhase">FASE I</span><span>PROTOCOLO DE DOMÍNIO ATIVO</span></div>
+  </div>
+
+  <div id="feed"></div>
+  <div id="vitals" class="hud-panel">
+    <div class="top"><span id="levelText">NV 1</span><span id="classText">ASSALTO</span></div>
+    <div class="barline"><span>VIDA</span><b id="hpText">110 / 110</b></div>
+    <div class="bar"><i id="hpFill" style="width:100%"></i></div>
+    <div class="barline"><span>ARMADURA</span><b id="armorText">50 / 50</b></div>
+    <div class="bar"><i id="armorFill" style="width:100%"></i></div>
+    <div class="barline"><span>DASH</span><b id="dashText">PRONTO</b></div>
+    <div class="bar"><i id="dashFill" style="width:100%"></i></div>
+    <div class="barline"><span>EXP</span><b id="xpText">0 / 140</b></div>
+    <div class="bar"><i id="xpFill" style="width:0%"></i></div>
+  </div>
+
+  <div id="weaponBox" class="hud-panel">
+    <div id="weaponName">VANGUARDA AR-7</div>
+    <div id="weaponType">RIFLE DE ASSALTO</div>
+    <div id="ammoLine">30 <span>/ 210</span></div>
+    <div id="slots"><span class="slot on">1 AR</span><span class="slot">2 12</span><span class="slot">3 SMG</span><span class="slot">4 M82</span></div>
+    <div id="reloadWrap"><div id="reloadFill"></div></div>
+    <div id="weaponHint">R RECARREGA · 1/2/3 TROCA · RODA TROCA</div>
+  </div>
+
+  <div id="prompt" class="hidden"><div id="promptText"></div><div id="promptBar"><i></i></div></div>
+  <div id="toasts"></div>
+  <input id="chatInput" class="hidden" maxlength="120" placeholder="T para conversar · Enter envia" style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(420px,70vw);background:rgba(8,14,18,.94);border:2px solid #ffd23f;color:#f0eadb;padding:8px 10px;font:13px var(--mono);z-index:14">
+</div>
+
+<dialog id="start" class="overlay" open>
+  <main id="startShell">
+    <section id="hero" class="paper">
+      <header>
+      <span class="kicker">RATARIA PVP · MOTOR 3D</span>
+      <h1>RATARIA<span>PVP</span></h1>
+      </header>
+      <p id="tagline">Um MMOFPS de mundo aberto onde cinco domínios respiram fogo, gelo e podridão. Cruze as dunas, sintonize os obeliscos e derrube os chefes que sustentam a fronteira.</p>
+      <ul id="facts">
+        <li><b>144×144</b> setores</li><li><b>5</b> chefes de domínio</li><li><b>3</b> armas</li><li><b>6</b> operadores online</li><li><b>Babylon.js 9.38.0</b></li>
+      </ul>
+      <div class="cta"><a class="btn small sec" href="./piloto-rpg.html">Projeto base: piloto RPG</a><button class="btn small cyan" id="startDiagBtn" type="button">DIAGNÓSTICO</button><button class="helpBtn" id="helpLobby" type="button" title="Ajuda e controles">?</button></div>
+      <div id="controlsMini"><b>[WASD]</b> mover · <b>[MOUSE]</b> mirar · <b>[CLIQUE]</b> atirar / <b>[DIR]</b> ADS · <b>[SHIFT]</b> correr · <b>[ESPAÇO]</b> pulo · <b>[C]</b> agachar · <b>[Q]</b> dash · <b>[R]</b> recarregar · <b>[1–4]/[RODA]</b> armas · <b>[E]</b> interagir · <b>[H]</b> retorno · <b>[G]</b> ping · <b>[T]</b> chat · <b>[ALT]</b> cursor · <b>[M]</b> mapa · <b>[TAB]</b> placar · <b>[F1]</b> ajuda · <b>[F3]</b> diagnóstico · <b>[ESC]</b> pausa</div>
+      <a id="baseLink" href="./DIAGNOSTICO.md" target="_blank" rel="noopener">Relatório técnico completo (DIAGNOSTICO.md)</a>
+      <div id="startVersion">v7.4.1 · build 29/11/2026</div>
+    </section>
+    <aside id="classPanel" class="paper">
+      <div class="eyebrow">SELEÇÃO DE OPERADOR</div>
+      <h2>ESCOLHA SEU PAPEL</h2>
+      <button class="classCard active" data-class="assault" type="button"><span class="ic">A</span><span><span class="cn">ASSALTO</span><br><span class="cr">Linha de frente equilibrada</span></span><span class="cs">VIDA 110<br>DANO 100%</span></button>
+      <button class="classCard" data-class="scout" type="button"><span class="ic">S</span><span><span class="cn">BATEDOR</span><br><span class="cr">Mobilidade e dash rápido</span></span><span class="cs">VIDA 90<br>VELOCIDADE 114%</span></button>
+      <button class="classCard" data-class="demolisher" type="button"><span class="ic">D</span><span><span class="cn">DEMOLIDOR</span><br><span class="cr">Blindagem e impacto pesado</span></span><span class="cs">VIDA 135<br>DANO 108%</span></button>
+      <div id="saveInfo">Operador novo · progresso salvo neste navegador.</div>
+      <label class="lobbyField">NOME DO OPERADOR<input id="playerName" maxlength="16" value="OPERADOR" autocomplete="off"></label>
+      <label class="lobbyField">MODELO DO OPERADOR<select id="playerModel"><option value="padrao">Soldado RATARIA — Assalto</option><option value="batedor">Batedor NÔMADES — Mobilidade</option><option value="demolidor">Demolidor FERRO — Blindagem</option></select></label>
+      <label class="lobbyField">SALA / ROOM<input id="roomName" maxlength="20" value="geral" autocomplete="off"></label>
+      <div class="eyebrow" style="margin-top:8px">SKIN DO OPERADOR · PRÉVIA 3D</div>
+      <select id="lobbySkin" style="display:none"></select>
+      <img id="lobbySkinThumb" alt="" style="display:none">
+      <button id="buySkin" type="button" style="display:none"></button>
+      <div id="skinCatalog" style="max-height:132px;overflow:auto;border:1px solid var(--ink);margin:6px 0;background:var(--paper-2)"></div>
+      <canvas id="lobbyPreview" width="480" height="300" style="width:100%;height:260px;border:2px solid #26354d;background:#0f172a;display:block;cursor:grab"></canvas>
+      <div class="actions"><span id="skinInfo" style="font:10px var(--mono);color:#59646d;margin-right:auto">Skin padrão</span><button class="btn small cyan" id="equipSkin" type="button">EQUIPAR SKIN</button></div>
+      <div style="font:10px var(--mono);color:#59646d;margin-top:10px;border-top:2px dashed rgba(11,17,22,.3);padding-top:8px">FORJA · <span id="forgeCores">0</span> NÚCLEOS NO COFRE</div>
+      <div id="forgeList" style="font:10px/1.6 var(--mono);color:#3d4647"></div>
+      <label class="lobbyField">CONTRATO DE INCURSÃO<select id="contractSelect"><option value="core">Roubar o Núcleo do Colosso (+100 XP)</option><option value="credits">Extrair com 500 créditos (+150 XP)</option><option value="airdrop">Interceptar Airdrop: 3 sucatas (+120 XP)</option></select></label>
+      <label class="lobbyField">CÓDIGO DE ESQUADRÃO<input id="squadInput" maxlength="12" value="" autocomplete="off"></label>
+      <button class="btn small cyan" id="inviteBtn" type="button" style="width:100%;margin:6px 0 10px">🔗 CONVIDAR AMIGOS · COPIAR LINK DA SALA</button>
+      <label class="lobbyField">FACÇÃO<select id="factionSelect"><option value="avalon">Avalon — extração segura</option><option value="sindicato">Sindicato — alto valor</option><option value="nomades">Nômades — mobilidade</option></select></label>
+      <div id="repText" style="font:10px/1.5 var(--mono);color:#59646d;margin:6px 0">Reputação: —</div>
+      <div class="eyebrow" style="margin-top:8px">ARSENAL · ARMAS DO ESTÚDIO</div>
+      <div id="weaponShop" style="font:10px/1.5 var(--mono);color:#3d4647"></div>
+      <div class="eyebrow" style="margin-top:8px">DESAFIOS DE ARMA</div>
+      <div id="weaponChallenges" style="font:10px/1.5 var(--mono);color:#3d4647"></div>
+      <div class="eyebrow" style="margin-top:8px">RANKING <select id="rankWindow" style="font:10px var(--mono)"><option value="week">Semanal</option><option value="all">Global</option></select></div>
+      <div id="lobbyRank" style="font:10px/1.5 var(--mono);color:#3d4647"></div>
+      <button class="btn" id="startBtn" type="button">JOGAR · ENTRAR EM RATARIA</button>
+      <button class="btn small ghost" id="adminLock" type="button" style="width:100%;margin-top:8px;opacity:.78;font-size:10px" title="Acesso administrativo (Ctrl+Shift+A)">🔑 ADMIN</button>
+      <button class="btn small" id="editorBtn" type="button" style="width:100%;margin-top:8px;display:none">🛠️ RATARIA STUDIO [Ctrl+Shift+A]</button>
+      <button class="btn small cyan" id="testWeaponsLobby" type="button" style="width:100%;margin-top:8px;display:none">🧪 TESTAR ARMAS DO ESTÚDIO</button>
+      <div id="startNote">O jogo trava o mouse ao iniciar. ESC libera e abre a pausa. Recomenda-se teclado + mouse.</div>
+      <div class="lobbyNet"><div><div class="eyebrow">SALAS ATIVAS</div><div id="roomList"></div></div><div><div class="eyebrow">RANKING GLOBAL</div><div id="rankList"></div></div></div>
+    </aside>
+  </main>
+</dialog>
+
+<div id="pause" class="overlay hidden"><section class="paper dialog">
+  <div class="eyebrow">OPERAÇÃO SUSPENSA</div><h2>PAUSA TÁTICA</h2>
+  <div id="pauseStats"></div>
+  <div class="actions"><button class="btn" id="resumeBtn" type="button">CONTINUAR</button><button class="btn sec" id="pauseMapBtn" type="button">MAPA</button><button class="btn cyan" id="pauseDiagBtn" type="button">DIAGNÓSTICO</button></div>
+  <div class="actions"><button class="btn small sec" id="qualityBtn" type="button">QUALIDADE: ALTO</button><button class="btn small sec" id="soundBtn" type="button">SOM: LIGADO</button></div>
+  <div class="actions"><button class="btn small cyan" id="settingsBtn" type="button">CONFIGURAÇÕES</button><button class="btn small ghost" id="pauseInviteBtn" type="button">🔗 COPIAR LINK DA SALA</button><button class="btn small red" id="resetBtn" type="button">RESETAR PROGRESSO</button><button class="btn small ghost" id="menuBtn" type="button">VOLTAR AO MENU</button></div>
+  <p style="font:11px/1.6 var(--mono);color:#3d4647;margin-top:14px">WASD mover · MOUSE olhar · SHIFT correr · ESPAÇO pulo · C agachar · Q dash · clique atirar / botão direito ADS · R recarregar · 1–4 / roda armas · E interagir · H retorno ao posto (6 s) · G ping · T chat · M mapa · TAB placar · F1 ajuda · F3 diagnóstico · F4 espectador · ALT cursor livre · ESC pausa. Use CONFIGURAÇÕES para sensibilidade, FOV e volume.</p>
+</section></div>
+
+<div id="dead" class="overlay hidden"><section class="paper dialog">
+  <div class="eyebrow">SINAL PERDIDO</div><h2>OPERADOR FORA DE AÇÃO</h2>
+  <div id="deadReason">Você caiu na fronteira.</div>
+  <div id="respawnTimer">4</div>
+  <div id="deadStats"></div>
+  <div class="actions"><button class="btn red" id="respawnBtn" type="button">RENASCER NO POSTO</button></div>
+</section></div>
+
+<div id="mapScreen" class="overlay hidden"><section class="paper dialog">
+  <div class="eyebrow">CARTOGRAFIA DE RATARIA</div><h2>MAPA DO MUNDO</h2>
+  <canvas id="worldmap" width="576" height="576" aria-label="Mapa do mundo"></canvas>
+  <div id="mapZones"></div>
+  <div class="actions"><span id="mapHint" style="font:11px var(--mono);color:#59646d;margin-right:auto">Clique no mapa para marcar um waypoint · M fecha</span><button class="btn small" id="mapClose" type="button">FECHAR</button></div>
+</section></div>
+
+<div id="score" class="overlay hidden"><div id="scoreBox">
+  <h2>PELOTÃO RATARIA</h2>
+  <table><thead><tr><th>OPERADOR</th><th>GUILDA</th><th>NV</th><th>SETOR</th><th>ABATES</th><th>STATUS</th></tr></thead><tbody id="scoreBody"></tbody></table>
+  <div style="font:10px var(--mono);color:#8d9b9e;margin-top:10px">SOLTE TAB PARA VOLTAR AO CAMPO</div>
+</div></div>
+
+<div id="extractScreen" class="overlay hidden"><section class="paper dialog" style="width:min(520px,100%)">
+  <div class="eyebrow">RELATÓRIO DE INCURSÃO</div><h2>EXTRAÇÃO CONCLUÍDA</h2>
+  <div id="extractSummary" style="font:12px/1.7 var(--mono);color:#3d4647"></div>
+  <div class="actions"><button class="btn" id="extractAgain" type="button">REENTRAR EM RATARIA</button></div>
+</section></div>
+
+<div id="testAdjustPanel" class="hud-panel hidden" style="position:fixed;right:18px;top:120px;z-index:20;width:220px;padding:10px;color:#f0eadb">
+  <div style="color:#ffd23f;font:400 14px Bangers,Impact,sans-serif;margin-bottom:6px">AJUSTE DO VIEWMODEL · F2</div>
+  <label class="lobbyField">POS X<input id="taX" type="number" step="0.01" value="0.22"></label>
+  <label class="lobbyField">POS Y<input id="taY" type="number" step="0.01" value="-0.22"></label>
+  <label class="lobbyField">POS Z<input id="taZ" type="number" step="0.01" value="-0.45"></label>
+  <label class="lobbyField">ROTAÇÃO Y<input id="taR" type="number" step="0.05" value="0"></label>
+  <label class="lobbyField">ESCALA<input id="taS" type="number" step="0.05" value="1"></label>
+  <button class="btn small" id="taAuto" type="button" style="width:100%;margin-bottom:6px">AUTO-AJUSTAR ARMA NA MÃO</button>
+  <button class="btn small cyan" id="taSave" type="button" style="width:100%">SALVAR AJUSTE DE POSIÇÃO</button>
+  <button class="btn small ghost" id="taExit" type="button" style="width:100%;margin-top:6px">SAIR DO TESTE (ESC)</button>
+</div>
+
+<dialog id="helpModal" class="hidden" aria-label="Central de Ajuda RatariaPVP"><section>
+  <div class="actions" style="justify-content:space-between;align-items:center">
+    <h2 id="helpTitle">CENTRAL DE AJUDA · [F1]</h2>
+    <button class="btn small ghost" id="helpClose" type="button">FECHAR [ESC]</button>
+  </div>
+  <input id="helpSearch" type="search" placeholder="🔎 Buscar atalho, botão ou fluxo (ex: Alt+G, Lua, extração)..." aria-label="Buscar na ajuda">
+  <nav id="helpTabs" aria-label="Abas da ajuda">
+    <button type="button" data-help-tab="inicio">1. PRIMEIROS PASSOS</button>
+    <button type="button" data-help-tab="controles">2. CONTROLES</button>
+    <button type="button" data-help-tab="studio">3. STUDIO</button>
+    <button type="button" data-help-tab="oficina">4. OFICINA 3D</button>
+    <button type="button" data-help-tab="lua">5. LUA &amp; ADMIN</button>
+  </nav>
+  <div id="helpBody" role="region" aria-live="polite"></div>
+</section></dialog>
+<template id="tplHelpH"><h3></h3></template>
+<template id="tplHelpP"><p></p></template>
+<template id="tplHelpWarn"><p class="warn"></p></template>
+<template id="tplHelpCode"><pre></pre></template>
+<template id="tplHelpTable"><table><thead><tr></tr></thead><tbody></tbody></table></template>
+<template id="tplHelpTh"><th></th></template>
+<template id="tplHelpTd"><td></td></template>
+<template id="tplHelpAction"><button class="helpAction" type="button"></button></template>
+<dialog id="tourDialog" aria-label="Tour rápido"><div class="eyebrow">TOUR RÁPIDO</div><h2 id="tourTitle" style="font:700 18px var(--display);color:#38bdf8;margin:6px 0"></h2><p id="tourText" style="font:12px/1.6 var(--mono)"></p><div id="tourStep" style="font:10px var(--mono);color:#94a3b8;margin-top:10px"></div><div class="actions"><button id="tourNext" class="btn small cyan" type="button">PRÓXIMO</button><button id="tourClose" class="btn small ghost" type="button">FECHAR</button></div></dialog>
+<div id="adminLogin" class="overlay hidden"><section class="paper dialog" style="width:min(420px,100%)">
+  <div class="eyebrow">ACESSO RESTRITO</div><h2>LOGIN ADMIN</h2>
+  <p style="font:11px/1.6 var(--mono);color:#59646d">Informe a ADMIN_KEY para liberar o Estúdio. A chave fica apenas na sessão do navegador.</p>
+  <label class="lobbyField">ADMIN_KEY<input id="adminLoginKey" type="password" placeholder="123"></label>
+  <div class="actions"><button class="btn" id="adminLoginBtn" type="button">AUTENTICAR</button><button class="btn small ghost" id="adminLoginCancel" type="button">CANCELAR</button></div>
+  <div id="adminLoginMsg" style="font:11px var(--mono);color:#a23b2f;margin-top:8px"></div>
+</section></div>
+
+<div id="settingsScreen" class="overlay hidden"><section class="paper dialog" style="width:min(480px,100%)">
+  <div class="eyebrow">PREFERÊNCIAS LOCAIS</div><h2>CONFIGURAÇÕES</h2>
+  <label class="lobbyField">SENSIBILIDADE DO MOUSE <span id="sensVal"></span><input id="setSens" type="range" min="0.0006" max="0.006" step="0.0002"></label>
+  <label class="lobbyField">CAMPO DE VISÃO (FOV) <span id="fovVal"></span><input id="setFov" type="range" min="0.9" max="1.75" step="0.01"></label>
+  <label class="lobbyField">VOLUME GERAL <span id="volVal"></span><input id="setVol" type="range" min="0" max="1" step="0.05"></label>
+  <label class="lobbyField" style="flex-direction:row;align-items:center;gap:8px"><input id="setLaser" type="checkbox" style="width:auto"> LASER DE MIRA (ADS / MIRA HOLOGRÁFICA)</label>
+  <div style="font:11px/1.6 var(--mono);color:#3d4647;margin-top:10px">F4 alterna câmera de espectador entre operadores vivos.</div>
+  <div class="actions"><button class="btn small" id="settingsClose" type="button">VOLTAR</button></div>
+</section></div>
+
+<div id="editorScreen" class="hidden">
+  <div id="studioTopBar">
+    <div class="tbGroup">
+      <button id="modeMap" data-mode="mapa" type="button" title="Editor de mapa">🗺️ MUNDO</button>
+      <button id="modeWorkshop" data-mode="workshop" type="button" class="workshop" title="Oficina de skins, armas e veículos">🎭 OFICINA</button>
+      <button id="addMapBtn" type="button" title="Adicionar objeto no mapa">+ MAPA</button>
+      <button id="playHereBtn" type="button" class="primary" title="Testar agora (F5)">▶ JOGAR AQUI [F5]</button>
+      <button id="returnStudioBtn" type="button" style="display:none" title="Voltar ao estúdio">⏹ VOLTAR</button>
+    </div>
+    <div class="tbGroup center">
+      <button id="toolSelect" type="button" title="Selecionar (Q)">↖</button>
+      <button data-tool="translate" type="button" title="Mover (W)">✥ W</button>
+      <button data-tool="rotate" type="button" title="Girar (E)">⟳ E</button>
+      <button data-tool="scale" type="button" title="Escalar (R)">⤢ R</button>
+      <button id="gridToggle" type="button" title="Grade (G)">▦ G</button>
+      <button data-tool="eyedropper" type="button" title="Conta-gotas (I)">💧 I</button>
+      <button data-tool="line" type="button" title="Linha / muro (L)">📏 L</button>
+      <button data-tool="brush" type="button" title="Pincel">🖌</button>
+      <button id="showHitboxes" type="button" title="Mostrar hitboxes">⬚ HB</button>
+      <button id="freecamBtn" type="button" title="Freecam (Shift+P)">🎥</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="tbGroup">
+      <button id="undoBtn" type="button" title="Desfazer (Ctrl+Z)">↶</button>
+      <button id="redoBtn" type="button" title="Refazer (Ctrl+Y)">↷</button>
+      <select id="sectorJump" title="Salto de setor">
+        <option value="">SETOR →</option>
+        <option value="72.5,79.5">Posto Avalon</option><option value="45,44">Dunas de Ferro</option>
+        <option value="20,30">Ruínas de Nox</option><option value="34,36">Caldeira Ígnea</option>
+        <option value="108,36">Cripta Glacial</option><option value="110,108">Coração do Titã</option>
+      </select>
+      <span id="studioSaveState" style="font:10px var(--mono);color:#94a3b8;white-space:nowrap">● ALTERAÇÕES NÃO PUBLICADAS</span>
+      <button id="draftRestoreBtn" type="button" title="Restaurar rascunho automático">↺ RASCUNHO</button>
+      <select id="studioCameraMode" title="Seletor rápido de câmera">
+        <option value="fly">🎥 VOO LIVRE</option>
+        <option value="orbit">🌀 ÓRBITA</option>
+        <option value="play">▶ JOGAR AQUI (F5)</option>
+      </select>
+      <button id="quickMapBtn" type="button" title="Aplicar preset de mapa Ceossain">🌄 CEOSAIN</button>
+      <button id="quickWeaponBtn" type="button" title="Editar armas já existentes no jogo">⚙️ ARMAS</button>
+      <button id="quickOperatorBtn" type="button" title="Editar operadores/personagens jogáveis">⚙️ OPERADORES</button>
+      <button id="editorPublishTop" type="button" class="primary" title="Publicar mapa">💾 PUBLICAR</button>
+      <button id="studioCollapse" type="button" title="Ocultar UI (H)">👁️ (H)</button>
+      <button id="babylonInspector" type="button" title="Babylon Inspector">🛠️ INSPECTOR</button>
+      <button id="luaPanelBtn" type="button" title="Scripts Lua sandboxed">📜 LUA</button>
+      <button id="editorExit" type="button" class="danger" title="Sair do estúdio">✕</button>
+    </div>
+  </div>
+  <div id="dockResize" title="Arraste para redimensionar"></div>
+  <div id="editorDockPanel" class="paper">
+  <div class="eyebrow">ESTÚDIO ADMINISTRATIVO · DOCK</div>
+  <details id="explorerPanel" open><summary>📂 EXPLORER · ÁRVORE DA CENA</summary><div id="explorerTree"></div></details>
+  <details id="propertiesPanel" open><summary>⚙️ PROPERTIES · INSPEÇÃO CONTEXTUAL</summary><div id="propertiesBody"><div class="row">Selecione um objeto na cena ou no Explorer.</div></div></details>
+  <div id="studioTabs" class="actions" style="border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px">
+    <button class="btn small sec" data-tab="mapa" type="button">1. MAPA</button>
+    <button class="btn small sec" data-tab="skins" type="button">2. SKINS · 5 ÁREAS</button>
+    <button class="btn small sec" data-tab="armas" type="button">3. ARMAS</button>
+    <button class="btn small sec" data-tab="itens" type="button">4. VEÍCULOS &amp; ITENS</button>
+    <button class="btn small sec" data-tab="testar" type="button">5. TESTAR</button>
+  </div>
+
+  <div id="tab-mapa" class="studio-tab">
+    <div class="actions"><div class="eyebrow" style="margin-right:auto">1. MAPA &amp; PROPS · CONSTRUÇÃO</div><button class="helpBtn" data-help="studio" type="button" title="Ajuda do Rataria Studio">?</button></div>
+    <div style="font:11px/1.6 var(--mono);color:#3d4647">
+      <b>WASD</b> mover · <b>MOUSE</b> olhar · <b>ESPAÇO</b> subir · <b>SHIFT</b> descer · <b>RODA</b> girar · <b>+ / -</b> escala · <b>CLIQUE</b> colar · <b>DIREITO</b> remover
+    </div>
+    <div class="actions"><label class="lobbyField" style="flex:1">TAMANHO DA GRADE<select id="gridSize"><option value="0.5">0,5 m</option><option value="1" selected>1,0 m</option><option value="2">2,0 m</option><option value="4">4,0 m</option></select></label><button class="btn small sec" id="gridToggleLegacy" type="button">GRADE: OFF (G)</button><button class="btn small cyan" id="gizmoToggle" type="button">GIZMO: OFF (V)</button><button class="btn small sec" id="rampToggle" type="button">RAMPA NO SELECIONADO</button><button class="btn small sec" id="brushToggle" type="button">PINCEL VEGETAÇÃO: OFF</button></div>
+    <label class="lobbyField">MODELO DO PROP<select id="editorModel"></select></label>
+    <div class="actions"><span id="editorInfo" style="font:11px var(--mono);color:#59646d;margin-right:auto">Modelo: — · escala 1.0 · yaw 0°</span><button class="btn small" id="editorPublish" type="button">PUBLICAR MAPA</button><button class="btn small sec" id="mapExport" type="button">EXPORTAR JSON</button><label class="btn small sec" style="margin:0">IMPORTAR JSON<input id="mapImport" type="file" accept=".json" style="display:none"></label></div>
+    <input id="adminKey" type="hidden">
+    <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(11,17,22,.3)">
+      <div class="eyebrow">GERAR PROPS URBANOS RÁPIDOS</div>
+      <div class="actions"><button class="btn small sec" data-gen="car" type="button">GERAR CARRO</button><button class="btn small sec" data-gen="building" type="button">GERAR PRÉDIO</button><button class="btn small sec" data-gen="lamp" type="button">GERAR POSTE</button><button class="btn small sec" data-gen="barrier" type="button">GERAR BARREIRA</button><button class="btn small sec" data-gen="pickup_health" type="button">VIDA</button><button class="btn small sec" data-gen="pickup_shield" type="button">ESCUDO</button><button class="btn small sec" data-gen="pickup_ammo" type="button">MUNIÇÃO</button><button class="btn small sec" data-gen="extract_beacon" type="button">EXTRAÇÃO</button><button class="btn small sec" data-gen="loot_box" type="button">COFRE</button></div>
+    </div>
+  </div>
+
+  <div id="tab-skins" class="studio-tab hidden">
+    <div class="actions"><div class="eyebrow" style="margin-right:auto">GALERIA DE SKINS UPADAS</div><button class="helpBtn" data-help="oficina" type="button" title="Oficina 3D e auto-fit">?</button></div>
+    <div class="actions"><label class="lobbyField" style="flex:1">ÁREA<select id="skinFilter"><option value="all">Todas</option><option value="map_object">1. Objetos de Mapa</option><option value="character">2. Personagens &amp; Mobs</option><option value="weapon_consumable">3. Armas &amp; Consumíveis</option><option value="interactive">4. Itens Interativos</option><option value="vehicle">5. Veículos &amp; Carros</option></select></label></div>
+    <div id="categoryFields" style="margin:6px 0;padding:6px;border:1px dashed var(--ink);font:10px var(--mono)"></div>
+    <div id="skinGallery"></div>
+    <div id="calibPanel" style="margin-top:8px;padding:6px;border:2px solid var(--cyan,#79dcff);font:10px var(--mono)">
+      <div class="eyebrow">CALIBRAR SKIN 3D · <span id="calibName">selecione na galeria</span></div>
+      <label class="lobbyField" style="flex:1">OFFSET Y <span id="calibOffsetYVal">0.00</span><input id="calibOffsetY" type="range" min="-1" max="1" step="0.01" value="0"></label>
+      <label class="lobbyField" style="flex:1">ESCALA <span id="calibScaleVal">1.00x</span><input id="calibScale" type="range" min="0.2" max="4" step="0.01" value="1"></label>
+      <label class="lobbyField" style="flex:1">ANIMAÇÃO <span id="calibAmpVal">1.00</span><input id="calibAmp" type="range" min="0" max="2" step="0.01" value="1"></label>
+      <label class="lobbyField" style="flex:1">FRENTE DO MODELO (°) <span id="frontYawVal">0</span><input id="frontYawDeg" type="range" min="-180" max="180" step="5" value="0"></label>
+      <label class="lobbyField" style="flex:1">MODO DE RIG AUTOMÁTICO<select id="rigMode"><option value="auto">Automático (T-Pose vs Casaco)</option><option value="full">Corpo Completo (T-Pose)</option><option value="torso">Tronco &amp; Pernas (Capa/Casaco)</option><option value="smooth">Apenas Movimento Suave</option></select></label>
+      <div id="animPackPanel" style="margin-top:6px;padding:6px;border:1px solid #38bdf8;font:10px var(--mono)">
+        <div class="eyebrow">🎬 ANIMAÇÕES DO ANIMPACK · <span id="animPackCount">0 clipes</span></div>
+        <div class="actions"><label class="lobbyField" style="flex:1">PARADO<select id="animIdle"></select></label><label class="lobbyField" style="flex:1">CORRENDO<select id="animRun"></select></label></div>
+        <div class="actions"><label class="lobbyField" style="flex:1">ATIRANDO<select id="animShoot"></select></label><label class="lobbyField" style="flex:1">PULANDO<select id="animJump"></select></label></div>
+        <div class="actions"><button class="btn small cyan" id="convertAllFbx" type="button" style="width:100%">🔄 CONVERTER TODOS OS FBX DO ANIMPACK</button></div>
+        <div class="actions">
+          <button class="btn small sec" data-test-anim="idle" type="button">▶ PARADO</button>
+          <button class="btn small sec" data-test-anim="run" type="button">▶ CORRENDO</button>
+          <button class="btn small sec" data-test-anim="attack" type="button">▶ ATIRANDO</button>
+          <button class="btn small sec" data-test-anim="jump" type="button">▶ PULANDO</button>
+        </div>
+      </div>
+      <div class="actions"><button class="btn small sec" data-calrot="x-" type="button">X -90°</button><button class="btn small sec" data-calrot="x+" type="button">X +90°</button><button class="btn small sec" data-calrot="y-" type="button">Y -90°</button><button class="btn small sec" data-calrot="y+" type="button">Y +90°</button><button class="btn small sec" data-calrot="180" type="button">180°</button></div>
+      <div class="actions"><label class="lobbyField" style="flex:1">ARMA X<input id="calibWx" type="range" min="-2" max="2" step="0.01" value="0"></label><label class="lobbyField" style="flex:1">ARMA Y<input id="calibWy" type="range" min="-2" max="2" step="0.01" value="-0.06"></label><label class="lobbyField" style="flex:1">ARMA Z<input id="calibWz" type="range" min="-2" max="2" step="0.01" value="-0.12"></label></div>
+      <button class="btn small cyan" id="calibSave" type="button" style="width:100%">SALVAR CALIBRAÇÃO NO SERVIDOR</button>
+    </div>
+    <div style="margin-top:10px;padding-top:8px;border-top:2px dashed rgba(11,17,22,.3)">
+      <div class="eyebrow">UPLOAD / PRÉ-VISUALIZAÇÃO 3D</div>
+      <div class="actions"><input id="objFile" type="file" accept=".obj,.fbx,.glb,.gltf,.json,.stl,.txt" style="font:11px var(--mono);flex:1"><button class="btn small cyan" id="objImport" type="button">IMPORTAR</button></div>
+      <label class="lobbyField">ORÇAMENTO DE POLÍGONOS<select id="objBudget"><option value="4000">4.000 triângulos (leve)</option><option value="12000" selected>12.000 triângulos (padrão)</option><option value="30000">30.000 triângulos (detalhado)</option></select></label>
+      <label class="lobbyField">ÁREA PROFISSIONAL<select id="skinCategory"><option value="map_object">1. Objetos de Mapa &amp; Construções</option><option value="character">2. Personagens &amp; Mobs</option><option value="weapon_consumable">3. Armas &amp; Consumíveis</option><option value="interactive">4. Itens Interativos</option><option value="vehicle">5. Veículos &amp; Carros</option></select></label>
+      <div class="actions">
+        <label class="lobbyField" style="flex:1">CATEGORIA DA SKIN<select id="skinTargetType"><option value="operator">Operador (Jogador)</option><option value="weapon">Arma (Viewmodel 1ª Pessoa)</option><option value="mob">Mob Comum</option><option value="boss">Chefe</option><option value="custom_entity">Nova Entidade Customizada</option></select></label>
+        <label class="lobbyField" style="flex:1">ALVO<select id="skinTargetId"></select></label>
+      </div>
+      <div class="actions"><label class="lobbyField" style="flex:1">NOME<input id="objName" maxlength="30" value="prop_importado"></label><label class="lobbyField" style="width:80px">COR<input id="objColor" type="color" value="#8a8f96"></label></div>
+      <div style="position:relative">
+        <canvas id="previewCanvas" width="480" height="300" style="width:100%;height:200px;border:2px solid var(--ink);background:#e9e4d8;display:block;margin:8px 0;cursor:grab;touch-action:none"></canvas>
+        <div id="weaponCrosshair" class="hidden" style="position:absolute;inset:8px 0;pointer-events:none;display:flex;align-items:center;justify-content:center">
+          <div style="width:100%;height:100%;position:relative"><div style="position:absolute;left:50%;top:50%;width:1px;height:100%;background:rgba(255,90,78,.6);transform:translateX(-50%)"></div><div style="position:absolute;left:50%;top:50%;height:1px;width:100%;background:rgba(255,90,78,.6);transform:translateY(-50%)"></div></div>
+        </div>
+      </div>
+      <div id="weaponAlignPanel" class="hidden" style="margin:6px 0;padding:6px;border:2px solid #ffd23f;font:10px var(--mono)">
+        <div class="eyebrow">SMART-ALIGN · ARMA EM 1ª PESSOA</div>
+        <div class="actions"><button class="btn small cyan" id="weaponAutoAlign" type="button">AUTO-AJUSTAR ARMA NA MÃO</button><button class="btn small sec" data-wrot="90" type="button">GIRAR CANO 90°</button><button class="btn small sec" data-wrot="180" type="button">INVERTER 180°</button><button class="btn small sec" data-wrot="level" type="button">NIVELAR</button></div>
+        <div class="actions"><label class="lobbyField" style="flex:1">X<input id="waX" type="range" min="-1" max="1" step="0.01" value="0.22"></label><label class="lobbyField" style="flex:1">Y<input id="waY" type="range" min="-1" max="1" step="0.01" value="-0.20"></label><label class="lobbyField" style="flex:1">Z<input id="waZ" type="range" min="-1.2" max="0.2" step="0.01" value="-0.42"></label></div>
+        <div class="actions"><button class="btn small sec" id="weaponAlignApply" type="button">APLICAR À AR-7 / SALVAR BINDING</button></div>
+      </div>
+      <div style="font:9px/1.4 var(--mono);color:#59646d;margin:-4px 0 6px">Arraste para girar · scroll para zoom · caixa ciano = jogador 1,75 m</div>
+      <div class="actions"><button class="btn small sec" id="fitGround" type="button">PIVÔ NO CHÃO</button><button class="btn small sec" id="fitGrip" type="button">PIVÔ NA EMPUNHADURA</button></div>
+      <div class="actions"><button class="btn small sec" data-rot="x+" type="button">X +90°</button><button class="btn small sec" data-rot="x-" type="button">X -90°</button><button class="btn small sec" data-rot="y+" type="button">Y +90°</button><button class="btn small sec" data-rot="y-" type="button">Y -90°</button><button class="btn small sec" data-rot="180" type="button">180°</button></div>
+      <div class="actions">
+        <label class="lobbyField" style="flex:1">HITBOX <span id="skinHitboxVal">1.8</span><input id="skinHitbox" type="range" min="0.5" max="8" step="0.1" value="1.8"></label>
+        <label class="lobbyField" style="flex:1">ESCALA <span id="skinScaleVal">1.0x</span><input id="skinScale" type="range" min="0.5" max="4" step="0.1" value="1"></label>
+        <label class="lobbyField" style="width:70px">COR<input id="previewColor" type="color" value="#8a8f96"></label>
+        <label class="lobbyField" style="width:80px">SÓLIDO<input id="previewSolid" type="checkbox" checked style="width:auto"></label>
+      </div>
+      <div id="mechPanel">
+        <div class="actions"><div class="eyebrow" style="margin-right:auto">CONFIGURAR MECÂNICA DA SKIN</div><button class="helpBtn" data-help="oficina" type="button" title="Mecânicas, PBR e binding">?</button></div>
+        <div class="actions"><label class="lobbyField" style="flex:1">TIPO DE MECÂNICA<select id="mechKind"><option value="static_prop">Prop / Construção Estática</option><option value="vehicle">Veículo / Carro Interativo</option><option value="combat_entity">Entidade / Mob / Chefe</option><option value="interactive">Objeto Interativo (Rob Run)</option></select></label><label class="lobbyField" style="flex:1">SKIN ALVO<select id="mechSkin"></select></label></div>
+        <div id="mechFields"></div>
+        <div class="actions"><button class="btn small cyan" id="mechSave" type="button">SALVAR MECÂNICA</button><button class="btn small ghost" id="mechClear" type="button">REMOVER</button></div>
+      </div>
+      <div class="actions"><button class="btn small cyan" id="modelPublish" type="button">SALVAR NO SERVIDOR</button></div>
+      <div id="modelList" style="font:10px/1.5 var(--mono);color:#59646d"></div>
+      <div class="actions"><select id="serverModel" style="font:10px var(--mono);flex:1"></select><button class="btn small sec" id="serverLoad" type="button">CARREGAR DO SERVIDOR</button></div>
+    </div>
+    <div style="margin-top:10px;padding-top:8px;border-top:2px dashed rgba(11,17,22,.3)">
+      <div class="eyebrow">NOVA ENTIDADE CUSTOMIZADA</div>
+      <div class="actions"><input id="entId" placeholder="id" style="width:90px;font:10px var(--mono)"><input id="entName" placeholder="nome" style="flex:1;font:10px var(--mono)"><select id="entBehavior" style="font:10px var(--mono)"><option value="melee">corpo a corpo</option><option value="ranged">à distância</option><option value="boss">chefe</option></select></div>
+      <div class="actions"><input id="entHp" placeholder="hp" value="120" style="width:60px;font:10px var(--mono)"><input id="entSpeed" placeholder="vel" value="2.5" style="width:60px;font:10px var(--mono)"><input id="entDamage" placeholder="dano" value="14" style="width:60px;font:10px var(--mono)"><input id="entRange" placeholder="alcance" value="1.6" style="width:70px;font:10px var(--mono)"><input id="entAggro" placeholder="aggro" value="14" style="width:60px;font:10px var(--mono)"></div>
+      <div class="actions"><span id="entSpawns" style="font:10px var(--mono);color:#59646d;margin-right:auto">0 pontos de spawn</span><button class="btn small sec" id="entAddSpawn" type="button">MARCAR SPAWN AQUI</button><button class="btn small cyan" id="entPublish" type="button">REGISTRAR ENTIDADE</button></div>
+    </div>
+  </div>
+
+  <div id="tab-armas" class="studio-tab hidden">
+    <div class="actions"><div class="eyebrow" style="margin-right:auto">SEÇÃO A — ARMAS JÁ EXISTENTES</div><button class="helpBtn" data-help="oficina" type="button" title="Armas, mods e viewmodel">?</button></div>
+    <div id="weaponCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px"></div>
+    <div style="margin-top:14px;padding-top:10px;border-top:2px dashed rgba(11,17,22,.3)">
+      <div class="actions"><div class="eyebrow" style="margin-right:auto">SEÇÃO B — CRIAR ARMA NOVA</div><button class="btn small cyan" id="weaponNewBtn" type="button">+ ADICIONAR NOVA ARMA</button></div>
+      <div id="weaponForm" class="hidden" style="margin-top:8px">
+        <div class="actions"><label class="lobbyField" style="flex:1">NOME DA ARMA<input id="wName" placeholder="Rifle Pesado Orion"></label><label class="lobbyField" style="flex:1">ID ÚNICO<input id="wId" placeholder="gerado automaticamente"></label></div>
+        <div class="actions"><label class="lobbyField" style="flex:1">SKIN 3D<select id="wSkin"></select></label><label class="lobbyField" style="flex:1">TIPO / CATEGORIA<select id="wCat"><option value="rifle">Rifle Automático</option><option value="smg">SMG (Submetralhadora)</option><option value="shotgun">Escopeta (Múltiplos Balins)</option><option value="sniper">Sniper (Com Luneta ADS)</option></select></label></div>
+        <div class="actions"><label class="lobbyField">DANO<input id="wDamage" value="34" type="number"></label><label class="lobbyField">CADÊNCIA RPM<input id="wRate" value="540" type="number"></label><label class="lobbyField">PENTE<input id="wMag" value="35" type="number"></label><label class="lobbyField">RECARGA (s)<input id="wReload" value="1.8" type="number" step="0.1"></label></div>
+        <div class="actions"><label class="lobbyField">DISPERSÃO<input id="wSpread" value="0.018" type="number" step="0.001"></label><label class="lobbyField">ALCANCE<input id="wRange" value="95" type="number"></label><label class="lobbyField">QUEDA DE DANO<input id="wFalloff" value="0.25" type="number" step="0.01"></label><label class="lobbyField">BALINS<input id="wPellets" value="1" type="number"></label></div>
+        <div class="actions"><label class="lobbyField">HEADSHOT ×<input id="wHeadshot" value="1.8" type="number" step="0.1"></label><label class="lobbyField">ZOOM ADS<input id="wAds" value="48" type="number"></label><label class="lobbyField">SOM<select id="wSound"><option value="rifle">Rifle</option><option value="smg">SMG</option><option value="shotgun">Escopeta</option><option value="sniper">Sniper</option></select></label><label class="lobbyField">PREÇO CRÉDITOS<input id="wPrice" value="0" type="number"></label></div>
+        <div class="actions"><button class="btn small cyan" id="weaponSaveBtn" type="button">SALVAR NOVA ARMA</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-testar" class="studio-tab hidden">
+    <div class="eyebrow">ARMAS CUSTOMIZADAS / TESTE RÁPIDO</div>
+    <div id="weaponTestList" style="font:11px/1.6 var(--mono);color:#3d4647"></div>
+    <div class="actions" style="margin-top:10px"><button class="btn cyan" id="weaponTestStart" type="button">TESTAR EM ESTANDE DE TIRO</button></div>
+    <div id="gripPanel" style="margin-top:10px;padding:6px;border:2px solid #ffd23f;font:10px var(--mono)">
+      <div class="eyebrow">✋ AJUSTAR NA MÃO (ARRASTAR) · VIEWMODEL</div>
+      <div class="actions"><button class="btn small cyan" id="gripStart" type="button">INICIAR ENCAIXE</button><button class="btn small sec" data-grip="hip" type="button">1. HIP-FIRE</button><button class="btn small sec" data-grip="ads" type="button">2. MIRA ADS</button><button class="btn small sec" data-grip="hand" type="button">3. MÃO 3ª PESSOA</button></div>
+      <div class="actions"><button class="btn small sec" data-gripmode="translate" type="button">MOVER W</button><button class="btn small sec" data-gripmode="rotate" type="button">GIRAR E</button><button class="btn small sec" data-gripmode="scale" type="button">ESCALAR R</button></div>
+      <div class="actions"><button class="btn small" id="gripSave" type="button" style="background:#2e8b57;color:#f0eadb">💾 SALVAR POSIÇÃO DA ARMA</button><button class="btn small ghost" id="gripExit" type="button">SAIR DO ENCAIXE</button></div>
+      <div id="gripInfo" style="margin-top:4px;color:#59646d">Cursor livre · arraste as setas/arcos do gizmo na arma.</div>
+    </div>
+  </div>
+
+  <div id="tab-itens" class="studio-tab hidden">
+    <div class="eyebrow">4. VEÍCULOS &amp; ITENS INTERATIVOS · FERRAMENTAS</div>
+    <div class="actions">
+      <button class="btn small sec" id="toolEyedropper" type="button">💧 CONTA-GOTAS (I)</button>
+      <button class="btn small sec" id="toolLine" type="button">📏 LINHA / MURO (L)</button>
+      <button class="btn small sec" id="toolClearLine" type="button">CANCELINHAR</button>
+    </div>
+    <div class="actions"><label class="lobbyField" style="flex:1">ESPACAMENTO DA LINHA<input id="lineSpacing" type="number" value="2" min="0.5" step="0.1"></label></div>
+    <div class="eyebrow" style="margin-top:8px">OUTLINER · OBJETOS PRÓXIMOS</div>
+    <div id="outliner" style="font:10px/1.5 var(--mono);max-height:220px;overflow:auto;border:1px solid var(--ink);padding:4px"></div>
+    <div class="actions"><button class="btn small sec" id="outlinerRefresh" type="button">ATUALIZAR LISTA</button></div>
+  </div>
+  </div>
+</div>
+
+<div id="studioWorkshop">
+  <div id="workshopStage">
+    <div id="stageGrid"></div>
+    <div id="stageRef">
+      <button data-ref="ground" type="button" class="active">CHÃO 1,75m</button>
+      <button data-ref="first" type="button">1ª PESSOA</button>
+      <button data-ref="third" type="button">3ª PESSOA</button>
+    </div>
+    <canvas id="stageCanvas" width="960" height="720"></canvas>
+    <div id="stageBar">
+      <button id="stageFitGround" type="button">PIVÔ NO CHÃO</button>
+      <button id="stageFitGrip" type="button">PIVÔ NA ARMA</button>
+      <button data-stage-rot="x+" type="button">X +90°</button>
+      <button data-stage-rot="x-" type="button">X -90°</button>
+      <button data-stage-rot="y+" type="button">Y +90°</button>
+      <button data-stage-rot="y-" type="button">Y -90°</button>
+      <button data-stage-rot="180" type="button">180°</button>
+      <button id="stageAutoScale" type="button">AUTO-ESCALA</button>
+      <div id="stagePoseBar" class="actions" style="flex-wrap:wrap;gap:4px;display:none">
+        <button data-stage-anim="idle" type="button" class="active">🧍 PARADO</button>
+        <button data-stage-anim="run" type="button">🏃 CORRENDO</button>
+        <button data-stage-anim="shoot" type="button">🎯 ATIRANDO</button>
+        <button data-stage-anim="crouch" type="button">🧎 AGACHADO</button>
+        <button id="stageBones" type="button">🦴 MOSTRAR OSSOS</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:3px"><input id="autoRigToggle" type="checkbox" checked> AUTO-RIG</label>
+      <label style="display:flex;align-items:center;gap:3px">SEP <input id="limbSep" type="range" min="0.15" max="0.45" step="0.01" value="0.26" style="width:80px"><span id="limbSepVal">0.26</span></label>
+      <button id="workshopClose" type="button" style="margin-left:auto;background:#7f1d1d">✕ FECHAR OFICINA</button>
+    </div>
+  </div>
+  <div id="workshopInspector">
+    <div id="workshopTabs">
+      <button data-wtab="gallery" type="button" class="active">1. GALERIA</button>
+      <button data-wtab="import" type="button">2. IMPORTAR</button>
+      <button data-wtab="calibrate" type="button">3. CALIBRAR</button>
+    </div>
+    <div id="workshopBody">
+      <div id="wtab-gallery" class="studio-tab active"></div>
+      <div id="wtab-import" class="studio-tab"></div>
+      <div id="wtab-calibrate" class="studio-tab"></div>
+    </div>
+  </div>
+</div>
+
+<div id="assetWizard">
+  <div class="eyebrow">ASSISTENTE DE CADASTRO · CHECAGEM PRÉ-UPLOAD</div>
+  <h2>IMPORTAR NOVO ATIVO</h2>
+  <div id="assetTypes">
+    <button data-asset="map_object" type="button">🏗️ PRÉDIO / PROP</button>
+    <button data-asset="character" type="button">🧍 PERSONAGEM / MOB</button>
+    <button data-asset="weapon_consumable" type="button">🔫 ARMA</button>
+    <button data-asset="vehicle" type="button">🚗 VEÍCULO</button>
+    <button data-asset="interactive" type="button">📦 ITEM INTERATIVO</button>
+  </div>
+  <div class="actions"><input id="assetFile" type="file" accept=".glb,.fbx,.obj,.gltf,.stl" style="flex:1;font:11px var(--mono)"><button id="assetAnalisar" class="btn small cyan" type="button">ANALISAR ARQUIVO</button><button id="assetFechar" class="btn small ghost" type="button">FECHAR</button></div>
+  <div id="assetReport">1. Escolha o tipo de ativo. 2. Selecione o arquivo 3D. 3. Clique em ANALISAR ARQUIVO.</div>
+  <canvas id="assetPreviewCanvas" width="480" height="220" style="width:100%;height:220px;border:1px solid #26354d;background:#0f172a;display:none"></canvas>
+  <div class="actions" style="margin-top:8px">
+    <button id="assetFixScale" class="btn small sec" type="button">CORRIGIR ESCALA AUTOMATICAMENTE</button>
+    <button id="assetPlay" class="btn small sec" type="button">▶ TESTAR ANIMAÇÃO</button>
+    <button id="assetSave" class="btn" type="button">SALVAR ATIVO NO SERVIDOR</button>
+    <button id="assetTest" class="btn small cyan" type="button" style="display:none">▶ TESTAR NO JOGO AGORA</button>
+  </div>
+</div>
+
+<div id="roundScreen" class="overlay hidden"><section class="paper dialog">
+  <div class="eyebrow">RESULTADO DA RODADA</div><h2 id="roundTitle">FIM DE RODADA</h2>
+  <table><thead><tr><th>OPERADOR</th><th>ABATES</th><th>MORTES</th></tr></thead><tbody id="roundBody"></tbody></table>
+  <div class="actions"><span id="roundNext" style="font:11px var(--mono);color:#59646d;margin-right:auto">Próxima rodada em instantes…</span></div>
+</section></div>
+
+<div id="diagScreen" class="overlay hidden"><section class="paper dialog">
+  <div class="eyebrow">RELATÓRIO EM TEMPO REAL</div><h2>DIAGNÓSTICO DE CAMPO</h2>
+  <div id="diagSub">RatariaPVP · v7.4.1 · build 29/11/2026</div>
+  <div class="diagGrid">
+    <div class="diagCol"><h3>TELEMETRIA</h3><div id="telemetry"></div></div>
+    <div class="diagCol"><h3>SISTEMAS</h3><div id="systemsList"></div></div>
+    <div class="diagCol"><h3>REGISTRO DE VERSÃO</h3><div id="changelogList"></div><div class="log" style="margin-top:10px"><b>MANUTENÇÃO</b><br>Ao alterar o jogo, atualize também DIAGNOSTICO.md, a versão em script.js e este painel.</div></div>
+  </div>
+  <div id="diagActions"><button class="btn small" id="diagClose" type="button">FECHAR (F3)</button><button class="btn small cyan" id="copyDiag" type="button">COPIAR RELATÓRIO JSON</button><span class="linkline"><a href="./DIAGNOSTICO.md" target="_blank" rel="noopener">Abrir DIAGNOSTICO.md</a></span></div>
+</section></div>
+
+<div id="touchUI">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div id="touchLook"></div>
+  <div id="touchBtns"><button type="button" data-touch="jump">PULAR</button><button type="button" data-touch="dash">DASH</button><button type="button" data-touch="reload">RECARGAR</button><button type="button" data-touch="use">USAR</button><button type="button" data-touch="fire">TIRO</button></div>
+</div>
+<!-- v6.0.0 — Babylon.js 9.38.0 é o motor principal. Three.js permanece apenas como fallback legado. -->
+<template id="tplSkinCard"><div class="skin-card"><img alt=""><span class="name"></span><span class="badge"></span></div></template>
+<template id="tplWorkshopSkinCard"><div class="skin-card"><img alt=""><div class="skin-name"></div><div class="skin-badges"></div><div class="skin-actions"></div></div></template>
+<template id="tplRoomRow"><div class="room-row"><span class="label"></span><button type="button">ENTRAR</button></div></template>
+<template id="tplExplorerRow"><div class="row"><span class="name"></span><button type="button" data-act="eye">👁</button><button type="button" data-act="lock">🔒</button><button type="button" data-act="del">🗑</button></div></template>
+<dialog id="luaDialog" class="paper" style="width:min(820px,92vw);max-height:80vh;overflow:auto">
+  <div class="eyebrow">📜 SCRIPTS LUA · SANDBOX</div>
+  <div class="actions"><select id="luaScriptList" style="flex:1"></select><button class="btn small cyan" id="luaReload" type="button">RECARREGAR</button><button class="btn small" id="luaRun" type="button">EXECUTAR (Ctrl+Enter)</button><button class="btn small ghost" id="luaClose" type="button">FECHAR</button></div>
+  <div class="actions"><select id="luaHistory" style="flex:1"><option value="">HISTÓRICO (0)</option></select><span style="font:10px var(--mono);color:#94a3b8">API: rp.* · Ctrl+Enter executa</span></div>
+  <datalist id="luaApiList"></datalist>
+  <textarea id="luaEditor" spellcheck="false" list="luaApiList" style="width:100%;height:340px;background:#0b1220;color:#e2e8f0;border:1px solid #26354d;font:12px var(--mono)"></textarea>
+  <pre id="luaOutput" style="font:10px var(--mono);color:#8be08a;white-space:pre-wrap"></pre>
+</dialog>
+<!-- Babylon.js 9.38.0 fixado: engine + loaders oficiais da mesma versão -->
+<script src="https://cdn.babylonjs.com/v9.38.0/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/v9.38.0/loaders/babylonjs.loaders.min.js"></script>
+<!-- Babylon.js Materials 9.38.0 (vendor local, SHA-256 2FEACF43…952E) -->
+<script src="./vendor/babylonjs.materials.min.js?v=7.4.1&b=mx28flnt"></script>
+<script src="./vendor/fengari.js?v=7.4.1&b=mx28flnt"></script>
+<script src="./shared.js?v=7.4.1&b=mx28flnt"></script>
+<script src="./script.js?v=7.4.1&b=eng938"></script>
+</body>
+</html>

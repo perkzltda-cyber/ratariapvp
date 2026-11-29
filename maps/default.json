@@ -1,0 +1,96 @@
+{
+ "objects": [
+  {
+   "id": "extract_beacon_1",
+   "modelId": "extract_beacon",
+   "x": 72.5,
+   "y": 79.5,
+   "z": 1.6,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "pickup_health_7",
+   "modelId": "pickup_health",
+   "x": 70,
+   "y": 80,
+   "z": 1.6,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "pickup_shield_8",
+   "modelId": "pickup_shield",
+   "x": 75,
+   "y": 80,
+   "z": 1.68,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "pickup_ammo_9",
+   "modelId": "pickup_ammo",
+   "x": 72,
+   "y": 84,
+   "z": 1.4,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "extract_beacon_10",
+   "modelId": "extract_beacon",
+   "x": 40,
+   "y": 55,
+   "z": -0.94,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "extract_beacon_14",
+   "modelId": "extract_beacon",
+   "x": 105,
+   "y": 50,
+   "z": -0.05,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "extract_beacon_18",
+   "modelId": "extract_beacon",
+   "x": 40,
+   "y": 116,
+   "z": 1.51,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "extract_beacon_22",
+   "modelId": "extract_beacon",
+   "x": 105,
+   "y": 116,
+   "z": -1.84,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  },
+  {
+   "id": "extract_beacon_26",
+   "modelId": "extract_beacon",
+   "x": 72,
+   "y": 34,
+   "z": -1.13,
+   "yaw": 0,
+   "scale": 1,
+   "solid": false
+  }
+ ],
+ "updated": 1795973184078,
+ "by": "OPERADOR"
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=RatariaPVP authoritative WebSocket server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/rataria.world/fps
+Environment=NODE_ENV=production
+Environment=PORT=3001
+Environment=EXTRACT_TIME=15000
+Environment=AIRDROP_TIME=90
+# Crie /etc/ratariapvp/admin.env com: ADMIN_KEY=<chave-forte>
+EnvironmentFile=/etc/ratariapvp/admin.env
+ExecStart=/usr/bin/node /var/www/rataria.world/fps/server.js
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

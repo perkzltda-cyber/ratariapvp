@@ -1,0 +1,52 @@
+{
+ "id": "skin_hooded_rogue",
+ "name": "Hooded Rogue",
+ "type": "operator_skin",
+ "glb": true,
+ "url": "./assets/skins/skin_hooded_rogue.glb",
+ "bytes": 21171008,
+ "price": 0,
+ "updated": 1795988297642,
+ "targetType": "operator",
+ "targetId": "player",
+ "thumb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iIzBiMTExNiIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iNDAiIHI9IjE0IiBmaWxsPSIjOGJlMDhhIi8+PHJlY3QgeD0iNDgiIHk9IjU2IiB3aWR0aD0iMzIiIGhlaWdodD0iNDYiIGZpbGw9IiM4YmUwOGEiLz48cmVjdCB4PSIxMiIgeT0iMTEwIiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjQiIGZpbGw9IiNmZmQyM2YiLz48L3N2Zz4=",
+ "bounds": null,
+ "fitPos": [
+  0,
+  0,
+  0
+ ],
+ "fitRot": [
+  0,
+  0,
+  0
+ ],
+ "fitScale": 1,
+ "scale": 1,
+ "hitboxHeight": 1.8,
+ "autoRepaired": true,
+ "animAmp": 1,
+ "weaponOffset": [
+  0,
+  -0.06,
+  -0.12
+ ],
+ "skinCategory": "character",
+ "categoryConfig": {
+  "targetRole": "",
+  "hp": "",
+  "speed": "",
+  "damage": "",
+  "offsetY": "",
+  "animAmp": ""
+ },
+ "autoRig": true,
+ "limbSeparation": 0.26,
+ "rigMode": "auto",
+ "animBindings": {
+  "idle": "idle",
+  "run": "run",
+  "shoot": "attack",
+  "jump": "jump"
+ }
+}

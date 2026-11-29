@@ -1,0 +1,17 @@
+{
+  "version": "7.4.1",
+  "build": "29/11/2026",
+  "stamp": "eng938",
+  "generated": "2026-11-29T20:44:14.239Z",
+  "modules": [
+    "script.js",
+    "src/babylon.js",
+    "src/core",
+    "src/combat",
+    "src/ui",
+    "src/studio",
+    "src/lua",
+    "server"
+  ],
+  "orphanGLBs": []
+}

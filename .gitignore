@@ -1,0 +1,20 @@
+# dependências
+node_modules/
+
+# dados sensíveis e de runtime — NUNCA versionar
+data.db
+data.db-wal
+data.db-shm
+logs/
+backups/
+config/admin-key.json
+
+# gerados pelo pipeline de assets / build
+assets/inbox/.hashes.json
+assets/inbox/pipeline.log
+*.log
+
+# sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
